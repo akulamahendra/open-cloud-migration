@@ -181,9 +181,9 @@ def release(kind_cluster: str, smoke_image: str) -> Iterator[Release]:
                 f"image.tag={tag}",
                 "--set",
                 "image.pullPolicy=Never",
-            "--set",
-            # Only the backend image is loaded into kind.
-            "frontend.enabled=false",
+                "--set",
+                # Only the backend image is loaded into kind.
+                "frontend.enabled=false",
                 "--set",
                 f"worker.replicas={WORKER_REPLICAS}",
                 "--set",
