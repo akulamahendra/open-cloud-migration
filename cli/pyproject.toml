@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ocm-cli"
+version = "0.1.0"
+description = "Open Cloud Migration command-line client (ocm)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+classifiers = ["License :: OSI Approved :: Apache Software License", "Programming Language :: Python :: 3.12", "Development Status :: 3 - Alpha"]
+dependencies = [
+  "typer>=0.15",
+  "httpx>=0.28",
+  # Plan files and Runbooks in YAML.
+  "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/akulamahendra/open-cloud-migration"
+Issues = "https://github.com/akulamahendra/open-cloud-migration/issues"
+Changelog = "https://github.com/akulamahendra/open-cloud-migration/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "hypothesis>=6.120",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-pyyaml>=6.0",
+]
+
+[project.scripts]
+ocm = "ocm_cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ocm_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]

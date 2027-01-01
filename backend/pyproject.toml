@@ -1,0 +1,152 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ocm"
+version = "0.1.0"
+description = "Open Cloud Migration backend: FastAPI API, Celery workers, and Alembic migrations"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+  # Connector interface (ocm.connectors.interface re-exports it). Install ../sdk first in a
+  # checkout; the Dockerfile and CI do.
+  "ocm-connector-sdk>=0.1.0,<0.2",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "celery[redis]>=5.4",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "psycopg[binary]>=3.2",
+  "pymongo>=4.10,<5",
+  "pymysql>=1.1",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "structlog>=24.4",
+  "cryptography>=43",
+  # Plugin version and platform_compat specifier checks (ocm.plugins).
+  "packaging>=24",
+  "argon2-cffi>=23.1",
+  "pyjwt[crypto]>=2.9",
+  "httpx>=0.28",
+  "redis>=5.2",
+  "prometheus-client>=0.21",
+  # Scheduler: cron matching and IANA time zones (zoneinfo needs tzdata where the OS has none).
+  "croniter>=5.0",
+  "tzdata>=2024.1",
+  # PDF export of reports (Req 11.7, 12.3); pure Python.
+  "fpdf2>=2.8",
+  # Runbook YAML (Req 22.3).
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+databases = ["pymysql>=1.1", "pyodbc>=5.1"]
+telemetry = ["opentelemetry-distro", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-instrumentation-fastapi", "opentelemetry-instrumentation-celery"]
+dev = [
+  "mongomock>=4.3",
+  "opentelemetry-instrumentation-celery",
+  "opentelemetry-instrumentation-fastapi",
+  "opentelemetry-sdk",
+  "opentelemetry-exporter-otlp-proto-http",
+  "pytest>=8.3",
+  "hypothesis>=6.120",
+  "httpx>=0.28",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "import-linter>=2.1",
+  "celery-types>=0.22",
+  "fakeredis[lua]>=2.26",
+  "pyyaml>=6.0",
+  "types-pyyaml>=6.0",
+  "types-croniter>=5.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ocm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Deployment smoke tests need docker/kind/helm and minutes each; run them with -m smoke.
+addopts = "-ra --strict-markers --strict-config -m 'not smoke'"
+markers = [
+  "smoke: deployment smoke test against real docker compose / Helm on kind (pytest -m smoke)",
+  "integration: connector scenario replayed from tests/cassettes (offline; OCM_VCR_RECORD=1 records live)",
+]
+xfail_strict = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["opentelemetry.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_decorators = false
+
+[tool.importlinter]
+root_package = "ocm"
+include_external_packages = true
+
+# Infrastructure modules (settings, database, worker) must not depend on the HTTP layer,
+# so Celery workers and Alembic can import them without loading FastAPI routes.
+[[tool.importlinter.contracts]]
+name = "Infrastructure does not import the HTTP app"
+type = "forbidden"
+source_modules = ["ocm.config", "ocm.db", "ocm.celery_app", "ocm.migrations", "ocm.migrate"]
+forbidden_modules = ["ocm.main", "fastapi"]
+
+# Req 18.1: every LLM request goes through the AI_Gateway. Only ocm.ai.gateway and its
+# LLMRouter (ocm.ai.router) may import the LLM clients in ocm.ai.providers; everything else
+# reaches an LLM through the gateway, which filters the payload and audits the request.
+[[tool.importlinter.contracts]]
+name = "Only the AI_Gateway imports LLM clients"
+type = "forbidden"
+source_modules = [
+  "ocm.ai.allowlist",
+  "ocm.ai.features",
+  "ocm.api",
+  "ocm.assistant",
+  "ocm.audit",
+  "ocm.auth",
+  "ocm.backup",
+  "ocm.bootstrap",
+  "ocm.celery_app",
+  "ocm.chat",
+  "ocm.compliance",
+  "ocm.config",
+  "ocm.connectors",
+  "ocm.content",
+  "ocm.cost",
+  "ocm.credential_store",
+  "ocm.db",
+  "ocm.engine",
+  "ocm.errors",
+  "ocm.healing",
+  "ocm.health",
+  "ocm.http_errors",
+  "ocm.logs",
+  "ocm.mail",
+  "ocm.main",
+  "ocm.mapping",
+  "ocm.metrics",
+  "ocm.migrate",
+  "ocm.migrations",
+  "ocm.plans",
+  "ocm.plugins",
+  "ocm.reports",
+  "ocm.runbooks",
+  "ocm.saas",
+  "ocm.scheduling",
+  "ocm.throughput",
+  "ocm.wizard",
+]
+forbidden_modules = ["ocm.ai.providers", "openai", "anthropic", "ollama"]
+allow_indirect_imports = true

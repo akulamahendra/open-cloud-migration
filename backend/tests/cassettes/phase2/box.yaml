@@ -1,0 +1,481 @@
+# Hand-authored cassette modeled on documented Box Content API v2.0 responses (OAuth 2.0,
+# events, folders/items, files/content, uploads, upload sessions, collaborations).
+# Replayed by tests/test_connector_cassettes_phase2.py::test_box_cassette_replay.
+# Tokens and the download token in dl.boxcloud.com paths are REDACTED_* placeholders.
+scenario: >-
+  Box with an admin token acting as a managed user (As-User on every API and upload call):
+  OAuth code exchange, the first change pass (stream position "now", then a marker-paged
+  walk), read through the download redirect (no token, no As-User), preflight and multipart
+  upload, a chunked upload session (three parts and commit), collaboration and company
+  shared link, versions, the event stream, and trashing the two uploads.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+  share_with: bob@example.com
+  share_domain: example.com
+  as_user: "11446498"
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+    As-User: "11446498"
+  json_headers: &json
+    Content-Type: application/json
+  fields: &fields
+    fields: type,id,name,size,sha1,etag,sequence_id,parent,path_collection,created_at,modified_at,content_created_at,content_modified_at,owned_by,file_version,version_number,extension,item_status
+  owner: &owner {type: user, id: "11446498", name: Aaron Levie, login: ceo@example.com}
+  root_parent: &root_parent {type: folder, id: "0", sequence_id: null, etag: null, name: All Files}
+  root_path: &root_path
+    total_count: 1
+    entries: [*root_parent]
+  projects: &projects
+    type: folder
+    id: "112233445566"
+    sequence_id: "3"
+    etag: "3"
+    name: Projects
+    created_at: "2023-01-10T09:00:00+00:00"
+    modified_at: "2023-03-14T16:20:00+00:00"
+    content_created_at: "2023-01-10T09:00:00+00:00"
+    content_modified_at: "2023-03-14T16:20:00+00:00"
+    size: 20480
+    parent: *root_parent
+    path_collection: *root_path
+    owned_by: *owner
+    item_status: active
+  notes: &notes
+    type: file
+    id: "1300000000001"
+    file_version: {type: file_version, id: "1027000000003", sha1: 8f3b1233b13fc3965b7ab90ba7338577fdb8771b}
+    sequence_id: "2"
+    etag: "2"
+    sha1: 8f3b1233b13fc3965b7ab90ba7338577fdb8771b
+    name: notes.txt
+    size: 78
+    created_at: "2023-03-01T08:15:00+00:00"
+    modified_at: "2023-05-20T13:02:44+00:00"
+    content_created_at: "2023-03-01T08:15:00+00:00"
+    content_modified_at: "2023-05-20T13:02:44+00:00"
+    parent: *root_parent
+    path_collection: *root_path
+    owned_by: *owner
+    version_number: "3"
+    extension: txt
+    item_status: active
+  boxnote: &boxnote
+    type: file
+    id: "1300000000002"
+    file_version: {type: file_version, id: "1027000000010", sha1: 3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d}
+    sequence_id: "1"
+    etag: "1"
+    sha1: 3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d
+    name: Roadmap.boxnote
+    size: 2048
+    created_at: "2023-02-01T10:00:00+00:00"
+    modified_at: "2023-02-01T10:00:00+00:00"
+    content_created_at: "2023-02-01T10:00:00+00:00"
+    content_modified_at: "2023-02-01T10:00:00+00:00"
+    parent: *root_parent
+    path_collection: *root_path
+    owned_by: *owner
+    version_number: "1"
+    extension: boxnote
+    item_status: active
+  plan: &plan
+    type: file
+    id: "1300000000003"
+    file_version: {type: file_version, id: "1027000000020", sha1: 4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e}
+    sequence_id: "1"
+    etag: "1"
+    sha1: 4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e
+    name: plan.pdf
+    size: 20480
+    created_at: "2023-03-14T16:20:00+00:00"
+    modified_at: "2023-03-14T16:20:00+00:00"
+    content_created_at: "2023-03-14T16:20:00+00:00"
+    content_modified_at: "2023-03-14T16:20:00+00:00"
+    parent: {type: folder, id: "112233445566", sequence_id: "3", etag: "3", name: Projects}
+    path_collection:
+      total_count: 2
+      entries: [*root_parent, {type: folder, id: "112233445566", sequence_id: "3", etag: "3", name: Projects}]
+    owned_by: *owner
+    version_number: "1"
+    extension: pdf
+    item_status: active
+  small: &small
+    type: file
+    id: "1500000000001"
+    file_version: {type: file_version, id: "1600000000001", sha1: ed702153f3cb0abfb1294fef5c0668e8f5b3f25a}
+    sequence_id: "0"
+    etag: "0"
+    sha1: ed702153f3cb0abfb1294fef5c0668e8f5b3f25a
+    name: ocm-cassette-small.txt
+    size: 33
+    created_at: "2024-01-02T03:04:06+00:00"
+    modified_at: "2024-01-02T03:04:06+00:00"
+    content_created_at: "2023-05-06T07:08:09+00:00"
+    content_modified_at: "2023-06-07T08:09:10+00:00"
+    parent: *root_parent
+    path_collection: *root_path
+    owned_by: *owner
+    version_number: "1"
+    extension: txt
+    item_status: active
+  large: &large
+    type: file
+    id: "1500000000002"
+    file_version: {type: file_version, id: "1600000000002", sha1: f4f3a3b925fe91c417c0508c821757f03ca8afe0}
+    sequence_id: "0"
+    etag: "0"
+    sha1: f4f3a3b925fe91c417c0508c821757f03ca8afe0
+    name: ocm-cassette-large.bin
+    size: 20971520
+    created_at: "2024-01-02T03:04:09+00:00"
+    modified_at: "2024-01-02T03:04:09+00:00"
+    content_created_at: "2023-07-08T09:10:11+00:00"
+    content_modified_at: "2023-07-08T09:10:11+00:00"
+    parent: *root_parent
+    path_collection: *root_path
+    owned_by: *owner
+    version_number: "1"
+    extension: bin
+    item_status: active
+  preflight_ok: &preflight_ok
+    status: 200
+    headers: *json
+    json: {upload_url: "https://upload.box.com/api/2.0/files/content", upload_token: null}
+  session_url: &session_url https://upload.box.com/api/2.0/files/upload_sessions/F971964745A5CD0C001BBE4E58196BFD
+  part1: &part1 {part_id: BFDF5379, offset: 0, size: 8388608, sha1: 31180b8383f3358204949a0e0866abbde01f8fca}
+  part2: &part2 {part_id: 9A6F4E2C, offset: 8388608, size: 8388608, sha1: 7788e4280c93f7607bd82976cb0f246b150bb04c}
+  part3: &part3 {part_id: 5C1D7B3E, offset: 16777216, size: 4194304, sha1: ccdeb11c8b052ff1a3abbf50df5246ac594b6252}
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange (Box rotates the refresh token on each refresh)
+  - request:
+      method: POST
+      url: https://api.box.com/oauth2/token
+      form:
+        client_id: REDACTED_CLIENT_ID
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json:
+        access_token: REDACTED_ACCESS_TOKEN
+        expires_in: 3600
+        restricted_to: []
+        refresh_token: REDACTED_REFRESH_TOKEN
+        token_type: bearer
+
+  # 2. first change pass: the current stream position
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/events
+      query: {stream_type: changes, stream_position: now, limit: "500"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {chunk_size: 0, next_stream_position: "1152922976252290886", entries: []}
+
+  # 3-5. ...then the tree: All Files in two marker pages (limit 2), then Projects
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/folders/0/items
+      query: {<<: *fields, limit: "2", usemarker: "true"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries: [*projects, *notes]
+        limit: 2
+        next_marker: ZmlsZV8xMzAwMDAwMDAwMDAx
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/folders/0/items
+      query: {<<: *fields, limit: "2", usemarker: "true", marker: ZmlsZV8xMzAwMDAwMDAwMDAx}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries: [*boxnote]
+        limit: 2
+        next_marker: ""
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/folders/112233445566/items
+      query: {<<: *fields, limit: "2", usemarker: "true"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries: [*plan]
+        limit: 2
+        next_marker: ""
+
+  # 6-7. read notes.txt: /content redirects to dl.boxcloud.com, fetched without token or As-User
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/files/1300000000001/content
+      headers: *auth
+    response:
+      status: 302
+      headers:
+        Location: https://dl.boxcloud.com/d/1/REDACTED_DOWNLOAD_TOKEN/download
+  - request:
+      method: GET
+      url: https://dl.boxcloud.com/d/1/REDACTED_DOWNLOAD_TOKEN/download
+    response:
+      status: 200
+      headers: {Content-Type: text/plain}
+      text: |
+        Quarterly planning notes
+        - migrate shared drives first
+        - keep version history
+
+  # 8-9. small upload: preflight (name free), then a multipart upload with the SHA-1
+  - request:
+      method: OPTIONS
+      url: https://api.box.com/2.0/files/content
+      headers: *auth
+      json: {name: ocm-cassette-small.txt, parent: {id: "0"}, size: 33}
+    response: *preflight_ok
+  - request:
+      method: POST
+      url: https://upload.box.com/api/2.0/files/content
+      query: *fields
+      headers:
+        <<: *auth
+        Content-MD5: ed702153f3cb0abfb1294fef5c0668e8f5b3f25a
+      multipart:
+        metadata:
+          name: ocm-cassette-small.txt
+          content_created_at: "2023-05-06T07:08:09+00:00"
+          content_modified_at: "2023-06-07T08:09:10+00:00"
+          parent: {id: "0"}
+        media_type: application/octet-stream
+        media_size: 33
+        media_sha256: 20b47e7c4f0e1e64f509dabfe6cba5a6bd9f220970fd45159c3982bc21ea1ee4
+    response:
+      status: 201
+      headers: *json
+      json: {total_count: 1, entries: [*small]}
+
+  # 10-15. chunked upload: preflight, a session (8 MiB parts), three parts with a SHA-1
+  # Digest each, and the commit with the whole-file SHA-1 and the content times
+  - request:
+      method: OPTIONS
+      url: https://api.box.com/2.0/files/content
+      headers: *auth
+      json: {name: ocm-cassette-large.bin, parent: {id: "0"}, size: 20971520}
+    response: *preflight_ok
+  - request:
+      method: POST
+      url: https://upload.box.com/api/2.0/files/upload_sessions
+      headers: *auth
+      json: {folder_id: "0", file_size: 20971520, file_name: ocm-cassette-large.bin}
+    response:
+      status: 201
+      headers: *json
+      json:
+        id: F971964745A5CD0C001BBE4E58196BFD
+        type: upload_session
+        session_expires_at: "2024-01-09T03:04:08+00:00"
+        part_size: 8388608
+        total_parts: 3
+        num_parts_processed: 0
+        session_endpoints:
+          upload_part: *session_url
+          commit: https://upload.box.com/api/2.0/files/upload_sessions/F971964745A5CD0C001BBE4E58196BFD/commit
+          abort: *session_url
+          list_parts: https://upload.box.com/api/2.0/files/upload_sessions/F971964745A5CD0C001BBE4E58196BFD/parts
+          status: *session_url
+          log_event: https://upload.box.com/api/2.0/files/upload_sessions/F971964745A5CD0C001BBE4E58196BFD/log
+  - request:
+      method: PUT
+      url: *session_url
+      headers:
+        <<: *auth
+        Content-Type: application/octet-stream
+        Content-Range: bytes 0-8388607/20971520
+        Digest: sha=MRgLg4PzNYIElJoOCGarveAfj8o=
+      body_size: 8388608
+      body_sha256: bdf23837181f5808331800c1ae2b4f7d7a839536b10d58491471c50dde23833a
+    response: {status: 200, headers: *json, json: {part: *part1}}
+  - request:
+      method: PUT
+      url: *session_url
+      headers:
+        <<: *auth
+        Content-Type: application/octet-stream
+        Content-Range: bytes 8388608-16777215/20971520
+        Digest: sha=d4jkKAyT92B72Cl2yw8kaxULsEw=
+      body_size: 8388608
+      body_sha256: b653ddd6654434d6355400425dacdfb91f41bbb843e74cb0b31ffb24b30d330c
+    response: {status: 200, headers: *json, json: {part: *part2}}
+  - request:
+      method: PUT
+      url: *session_url
+      headers:
+        <<: *auth
+        Content-Type: application/octet-stream
+        Content-Range: bytes 16777216-20971519/20971520
+        Digest: sha=zN6xHIsFL/Gjq79Q31JGrFlLYlI=
+      body_size: 4194304
+      body_sha256: da8c0f5e302fda68158e9ba32f06cbe2c06331da0bdace749148e7a83022f37b
+    response: {status: 200, headers: *json, json: {part: *part3}}
+  - request:
+      method: POST
+      url: https://upload.box.com/api/2.0/files/upload_sessions/F971964745A5CD0C001BBE4E58196BFD/commit
+      headers:
+        <<: *auth
+        Digest: sha=9POjuSX+kcQXwFCMghdX8Dyor+A=
+      json:
+        parts: [*part1, *part2, *part3]
+        attributes:
+          content_created_at: "2023-07-08T09:10:11+00:00"
+          content_modified_at: "2023-07-08T09:10:11+00:00"
+    response:
+      status: 201
+      headers: *json
+      json: {total_count: 1, entries: [*large]}
+
+  # 16-17. permissions on the small upload: a collaboration (notify=false) and a company link
+  - request:
+      method: POST
+      url: https://api.box.com/2.0/collaborations
+      query: {notify: "false", fields: id}
+      headers: *auth
+      json:
+        item: {type: file, id: "1500000000001"}
+        accessible_by: {type: user, login: bob@example.com}
+        role: viewer
+    response:
+      status: 201
+      headers: *json
+      json: {type: collaboration, id: "791293"}
+  - request:
+      method: PUT
+      url: https://api.box.com/2.0/files/1500000000001
+      query: {fields: shared_link}
+      headers: *auth
+      json:
+        shared_link:
+          access: company
+          permissions: {can_download: true}
+    response:
+      status: 200
+      headers: *json
+      json:
+        type: file
+        id: "1500000000001"
+        etag: "1"
+        shared_link:
+          url: https://example.app.box.com/s/rh935iit6ewrmw0unyul
+          download_url: null
+          vanity_url: null
+          effective_access: company
+          effective_permission: can_download
+          is_password_enabled: false
+          unshared_at: null
+          download_count: 0
+          preview_count: 0
+          access: company
+          permissions: {can_download: true, can_preview: true, can_edit: false}
+
+  # 18. prior versions of notes.txt (Box lists them newest first, without the current one)
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/files/1300000000001/versions
+      query: {fields: "id,sha1,size,modified_at,trashed_at", limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        total_count: 2
+        limit: 2
+        offset: 0
+        entries:
+          - type: file_version
+            id: "1027000000002"
+            sha1: 1f7c0f1c4f8a2e7d6b5c4d3e2f1a0b9c8d7e6f5a
+            size: 61
+            modified_at: "2023-04-11T09:30:00+00:00"
+            trashed_at: null
+          - type: file_version
+            id: "1027000000001"
+            sha1: 0e6b9e0b3e7f1d6c5a4b3c2d1e0f9a8b7c6d5e4f
+            size: 25
+            modified_at: "2023-03-01T08:15:00+00:00"
+            trashed_at: null
+
+  # 19-22. the event stream from the stored position: two uploads (each item read back) and
+  # a trashed file; the next page from the new position is empty
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/events
+      query: {stream_type: changes, stream_position: "1152922976252290886", limit: "500"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        chunk_size: 3
+        next_stream_position: "1152922976252291000"
+        entries:
+          - type: event
+            event_id: f82c3ba03e41f7e8a7608363cc6c0390183c3f83
+            event_type: ITEM_UPLOAD
+            created_at: "2024-01-02T03:04:06+00:00"
+            created_by: *owner
+            source: {type: file, id: "1500000000001", name: ocm-cassette-small.txt}
+          - type: event
+            event_id: 2d9b1fe4c7a64e1b8f3a5c0d7e6f9a8b7c6d5e4f
+            event_type: ITEM_UPLOAD
+            created_at: "2024-01-02T03:04:09+00:00"
+            created_by: *owner
+            source: {type: file, id: "1500000000002", name: ocm-cassette-large.bin}
+          - type: event
+            event_id: 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b
+            event_type: ITEM_TRASH
+            created_at: "2024-01-02T03:04:10+00:00"
+            created_by: *owner
+            source: {type: file, id: "1400000000099", name: old-draft.txt}
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/files/1500000000001
+      query: *fields
+      headers: *auth
+    response: {status: 200, headers: *json, json: *small}
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/files/1500000000002
+      query: *fields
+      headers: *auth
+    response: {status: 200, headers: *json, json: *large}
+  - request:
+      method: GET
+      url: https://api.box.com/2.0/events
+      query: {stream_type: changes, stream_position: "1152922976252291000", limit: "500"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {chunk_size: 0, next_stream_position: "1152922976252291000", entries: []}
+
+  # 23-24. clean up: move both uploads to the trash
+  - request:
+      method: DELETE
+      url: https://api.box.com/2.0/files/1500000000001
+      headers: *auth
+    response:
+      status: 204
+  - request:
+      method: DELETE
+      url: https://api.box.com/2.0/files/1500000000002
+      headers: *auth
+    response:
+      status: 204

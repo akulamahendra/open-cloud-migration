@@ -1,0 +1,8 @@
+apiVersion: v2
+name: ocm
+description: Open Cloud Migration, a self-hosted cloud migration platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+# Templates: bootstrap (pre-install/pre-upgrade hook Job), postgres, redis, api (with the
+# migration init container), worker, and beat. Install: helm install ocm deploy/helm/ocm

@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: Security issues go through private reporting (see SECURITY.md), not this form.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [backend/API, worker/engine, connector, CLI, SDK, frontend, Helm/Compose, other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (redact tokens and tenant data)
+      render: text

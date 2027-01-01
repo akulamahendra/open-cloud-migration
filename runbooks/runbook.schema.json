@@ -1,0 +1,423 @@
+{
+  "$defs": {
+    "BatchesSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "explicit": {
+          "items": {
+            "$ref": "#/$defs/ExplicitBatch"
+          },
+          "maxItems": 1000,
+          "title": "Explicit",
+          "type": "array"
+        },
+        "strategy": {
+          "default": "by-owner",
+          "enum": [
+            "by-owner",
+            "explicit"
+          ],
+          "title": "Strategy",
+          "type": "string"
+        },
+        "targetSizeGB": {
+          "default": 50,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Targetsizegb",
+          "type": "number"
+        }
+      },
+      "title": "BatchesSpec",
+      "type": "object"
+    },
+    "ConcurrencySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "default": 8,
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Max",
+          "type": "integer"
+        },
+        "min": {
+          "default": 1,
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Min",
+          "type": "integer"
+        }
+      },
+      "title": "ConcurrencySpec",
+      "type": "object"
+    },
+    "DestinationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "connectorRef": {
+          "pattern": "^[^\\x00-\\x1f]{1,200}$",
+          "title": "Connectorref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "connectorRef"
+      ],
+      "title": "DestinationSpec",
+      "type": "object"
+    },
+    "ExplicitBatch": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "owners": {
+          "items": {
+            "maxLength": 320,
+            "type": "string"
+          },
+          "maxItems": 20000,
+          "title": "Owners",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ExplicitBatch",
+      "type": "object"
+    },
+    "ExplicitMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "dest": {
+          "maxLength": 320,
+          "minLength": 1,
+          "title": "Dest",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 320,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "dest"
+      ],
+      "title": "ExplicitMapping",
+      "type": "object"
+    },
+    "JobKind": {
+      "enum": [
+        "storage",
+        "mail",
+        "chat",
+        "database"
+      ],
+      "title": "JobKind",
+      "type": "string"
+    },
+    "MappingsSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "explicit": {
+          "items": {
+            "$ref": "#/$defs/ExplicitMapping"
+          },
+          "maxItems": 20000,
+          "title": "Explicit",
+          "type": "array"
+        },
+        "roles": {
+          "default": "default",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Roles",
+          "type": "string"
+        },
+        "users": {
+          "$ref": "#/$defs/UserMappingSpec"
+        }
+      },
+      "title": "MappingsSpec",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "name": {
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,98}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "ScheduleSection": {
+      "additionalProperties": false,
+      "properties": {
+        "cutover": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutover"
+        },
+        "deltas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deltas"
+        },
+        "initial": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Initial"
+        },
+        "tz": {
+          "default": "UTC",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Tz",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "$ref": "#/$defs/WindowSpec"
+          },
+          "maxItems": 50,
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "ScheduleSection",
+      "type": "object"
+    },
+    "SourceSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "connectorRef": {
+          "pattern": "^[^\\x00-\\x1f]{1,200}$",
+          "title": "Connectorref",
+          "type": "string"
+        },
+        "scope": {
+          "additionalProperties": true,
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "required": [
+        "connectorRef"
+      ],
+      "title": "SourceSpec",
+      "type": "object"
+    },
+    "Spec": {
+      "additionalProperties": false,
+      "properties": {
+        "batches": {
+          "$ref": "#/$defs/BatchesSpec"
+        },
+        "concurrency": {
+          "$ref": "#/$defs/ConcurrencySpec"
+        },
+        "destination": {
+          "$ref": "#/$defs/DestinationSpec"
+        },
+        "kind": {
+          "$ref": "#/$defs/JobKind",
+          "default": "storage"
+        },
+        "mappings": {
+          "$ref": "#/$defs/MappingsSpec"
+        },
+        "options": {
+          "maxProperties": 100,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,63}$": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          "title": "Options",
+          "type": "object"
+        },
+        "overwrite": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10000,
+          "title": "Overwrite",
+          "type": "array"
+        },
+        "schedule": {
+          "$ref": "#/$defs/ScheduleSection"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceSpec"
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "title": "Spec",
+      "type": "object"
+    },
+    "UserMappingSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "items": {
+            "enum": [
+              "email",
+              "ai",
+              "csv",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Strategy",
+          "type": "array"
+        }
+      },
+      "title": "UserMappingSpec",
+      "type": "object"
+    },
+    "WindowSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "days": {
+          "default": "*",
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Days",
+          "type": "string"
+        },
+        "end": {
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "WindowSpec",
+      "type": "object"
+    }
+  },
+  "$id": "https://open-cloud-migration.dev/schemas/runbook-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "ocm/v1",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "Runbook",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/Spec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "RunbookDoc",
+  "type": "object"
+}

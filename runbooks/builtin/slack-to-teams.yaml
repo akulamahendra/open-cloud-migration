@@ -1,0 +1,30 @@
+# Built-in Runbook (Req 22.4). Replace the connectorRef names with your connectors.
+apiVersion: ocm/v1
+kind: Runbook
+metadata:
+  name: slack-to-teams
+  version: 1
+  description: Slack -> Microsoft Teams (public and private channels, threads and files)
+spec:
+  kind: chat
+  source:
+    connectorRef: slack-prod
+    scope:
+      channels: all
+  destination:
+    connectorRef: teams-prod
+  mappings:
+    users:
+      strategy: [email, ai]
+    roles: default
+  batches:
+    strategy: by-owner
+    targetSizeGB: 50
+  options:
+    files: true
+    threads: true
+    notifications: false
+    selfHealing: true
+  schedule:
+    tz: UTC
+    deltas: "0 1 * * *"

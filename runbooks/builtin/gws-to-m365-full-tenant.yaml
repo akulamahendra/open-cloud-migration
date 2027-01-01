@@ -1,0 +1,36 @@
+# Built-in Runbook (Req 22.4). Replace the connectorRef names with your connectors.
+apiVersion: ocm/v1
+kind: Runbook
+metadata:
+  name: gws-to-m365-full-tenant
+  version: 1
+  description: Google Workspace -> Microsoft 365 full tenant (My Drive and shared drives)
+spec:
+  kind: storage
+  source:
+    connectorRef: gws-prod
+    scope:
+      users: all
+      sharedDrives: all
+  destination:
+    connectorRef: m365-prod
+  mappings:
+    users:
+      strategy: [email, ai]
+    roles: default
+  batches:
+    strategy: by-owner
+    targetSizeGB: 50
+  options:
+    conversion: office
+    versions: true
+    externalSharing: false
+    notifications: false
+    selfHealing: true
+    adaptiveThroughput: true
+  concurrency:
+    min: 2
+    max: 16
+  schedule:
+    tz: UTC
+    deltas: "0 1 * * *"

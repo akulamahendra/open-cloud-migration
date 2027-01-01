@@ -1,0 +1,29 @@
+# Shared ruff configuration for backend/, cli/, sdk/ and scripts/.
+# Package pyproject.toml files intentionally have no [tool.ruff] table so this file applies.
+target-version = "py312"
+line-length = 100
+extend-exclude = ["frontend", "deploy"]
+
+[lint]
+select = [
+  "E",     # pycodestyle errors
+  "W",     # pycodestyle warnings
+  "F",     # pyflakes
+  "I",     # isort
+  "N",     # pep8-naming
+  "UP",    # pyupgrade
+  "B",     # flake8-bugbear
+  "S",     # flake8-bandit
+  "SIM",   # flake8-simplify
+  "ASYNC", # flake8-async
+  "RUF",   # ruff-specific
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+"scripts/test_*.py" = ["S101"]
+# The conformance suite ships as library code but is a set of pytest tests.
+"sdk/src/ocm_connector_sdk/conformance/{suite,test_conformance}.py" = ["S101"]
+
+[lint.isort]
+known-first-party = ["ocm", "ocm_cli", "ocm_connector_sdk", "check_license"]

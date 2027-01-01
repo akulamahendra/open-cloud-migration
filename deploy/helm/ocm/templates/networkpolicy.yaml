@@ -1,0 +1,29 @@
+# Only pods of this release reach PostgreSQL and Redis. Clusters without a NetworkPolicy
+# controller ignore these objects. Disable with networkPolicy.enabled=false.
+{{- if .Values.networkPolicy.enabled }}
+{{- range $component := list "postgres" "redis" }}
+{{- if (index $.Values (ternary "postgresql" "redis" (eq $component "postgres"))).enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "ocm.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "ocm.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "ocm.selectorLabels" (dict "ctx" $ "component" $component) | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ $.Release.Name }}
+      ports:
+        - protocol: TCP
+          port: {{ if eq $component "postgres" }}5432{{ else }}6379{{ end }}
+{{- end }}
+{{- end }}
+{{- end }}

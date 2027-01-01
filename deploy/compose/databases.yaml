@@ -1,0 +1,12 @@
+# Optional worker-only bind mount. Set OCM_DB_ENDPOINTS_HOST to a private directory.
+services:
+  worker:
+    environment:
+      OCM_DATABASE_ENDPOINTS_DIR: /run/ocm-databases
+    volumes:
+      - type: bind
+        source: ${OCM_DB_ENDPOINTS_HOST:?Set a private database endpoints directory}
+        target: /run/ocm-databases
+        read_only: true
+        bind:
+          create_host_path: false

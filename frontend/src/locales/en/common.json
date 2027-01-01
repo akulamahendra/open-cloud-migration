@@ -1,0 +1,959 @@
+{
+  "app": {
+    "title": "Open Cloud Migration"
+  },
+  "shell": {
+    "skipToContent": "Skip to main content",
+    "navigation": "Main navigation"
+  },
+  "tenant": {
+    "workspace": "Workspace",
+    "switch": "Switch",
+    "jobs": "{{name}} ({{slug}}) - Jobs {{total}}",
+    "error": "Could not load or switch workspaces."
+  },
+  "registry": {
+    "title": "Connector registry",
+    "confirm": "Install {{name}} {{version}}? This plugin will run on your workers.",
+    "error": "Check the registry configuration, signature and installation permissions.",
+    "empty": "No connectors are listed.",
+    "compat": "Compatible platform versions: {{versions}}",
+    "installed": "Installed. Restart workers to load the plugin.",
+    "install": "Install connector"
+  },
+  "nav": {
+    "home": "Home",
+    "setup": "Settings",
+    "residency": "Data residency",
+    "audit": "Audit log",
+    "saas": "SaaS management",
+    "plans": "Migration plans",
+    "ai": "AI assistant",
+    "wizard": "Migration wizard",
+    "assistant": "Chat assistant"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "common": {
+    "loading": "Loading…",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel"
+  },
+  "auth": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signInSso": "Sign in with single sign-on",
+    "signOut": "Sign out",
+    "ssoFailed": "Single sign-on failed",
+    "backToLogin": "Back to sign in"
+  },
+  "roles": {
+    "Admin": "Administrator",
+    "Operator": "Operator",
+    "Viewer": "Viewer",
+    "MSPAdmin": "MSP Administrator"
+  },
+  "home": {
+    "title": "Dashboard",
+    "signedInAs": "Signed in as {{email}} ({{role}}).",
+    "finishSetup": "TLS, notifications, and the AI assistant are not configured yet.",
+    "finishSetupLink": "Finish setup",
+    "recentJobs": "Recent migration jobs",
+    "noJobs": "No migration jobs yet.",
+    "jobCount_one": "{{formatted}} job in total.",
+    "jobCount_other": "{{formatted}} jobs in total."
+  },
+  "jobs": {
+    "id": "Job",
+    "status": "Status",
+    "created": "Created",
+    "statuses": {
+      "pending": "Pending",
+      "enumerating": "Scanning source",
+      "running": "Running",
+      "paused": "Paused",
+      "completed": "Completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "blocked_residency": "Blocked by data residency"
+    },
+    "mappings": "User mappings",
+    "reviewMappings": "Review mappings",
+    "batches": "Batches",
+    "openBatches": "Batches and rollback",
+    "schedule": "Schedule",
+    "openSchedule": "Schedule and throughput",
+    "reports": "Reports",
+    "openReports": "Reports and validation"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "Go to the dashboard"
+  },
+  "validation": {
+    "fixErrors": "Check the highlighted fields and try again.",
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordLength": "Use at least {{min}} characters.",
+    "passwordMismatch": "The passwords do not match.",
+    "port": "Enter a port from 1 to 65535.",
+    "recipients": "Enter valid email addresses separated by commas.",
+    "url": "Enter a URL that starts with http:// or https://."
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "network": "The server could not be reached. Check your connection and try again.",
+    "apiUnreachable": "The Open Cloud Migration server is not reachable right now.",
+    "forbiddenTitle": "Access denied",
+    "forbidden": "You do not have permission to do this.",
+    "unauthenticated": "Your session has ended. Sign in again.",
+    "credential_store_unavailable": "The secret store is unavailable, so secrets cannot be saved. Check the server encryption key.",
+    "tenant_not_found": "The workspace was not found.",
+    "codes": {
+      "FORBIDDEN": "You do not have permission to do this.",
+      "UNAUTHENTICATED": "Your session has ended. Sign in again.",
+      "VALIDATION_ERROR": "Some values are not valid. Check them and try again.",
+      "NOT_FOUND": "The item was not found.",
+      "SETUP_COMPLETE": "Setup is already complete. Sign in with your Administrator account.",
+      "RESIDENCY_BLOCKED": "No worker is available in a permitted region, so the job was not started.",
+      "REPORT_NOT_READY": "The report is not ready yet.",
+      "VALIDATION_IN_PROGRESS": "A validation of this job is already running.",
+      "ESTIMATE_NEEDS_SIZE": "Run an assessment or scan the source first, so the size is known.",
+      "AI_UNAVAILABLE": "The AI assistant is unavailable right now. Other features are not affected.",
+      "AI_OUTPUT_INVALID": "The AI answer did not pass validation and was discarded. Nothing was changed.",
+      "APPROVAL_REQUIRED": "This plan version needs an Administrator's approval before it can be applied.",
+      "PLAN_HASH_MISMATCH": "The plan changed after you opened it. Review the current version and approve again.",
+      "PLAN_SUPERSEDED": "A newer version of this plan exists. Open the latest version.",
+      "PLAN_APPLIED": "This plan has already been applied.",
+      "PLAN_INVALID": "The plan has invalid actions.",
+      "PLAN_NOT_FOUND": "The plan was not found.",
+      "ALLOWLIST_INVALID": "The allowlist has a field that is not allowed. Content fields cannot be sent.",
+      "API_KEY_REQUIRED": "Enter an API key to enable this provider.",
+      "CONFIRMATION_REQUIRED": "Confirm the fields that will be sent to this provider.",
+      "RUNBOOK_INVALID": "The runbook is not valid. Each problem is listed with its location.",
+      "RUNBOOK_UNSUPPORTED": "This plan cannot be written as a runbook.",
+      "REMEDIATION_NOT_HELD": "This remediation no longer waits for a decision.",
+      "GITOPS_NOT_CONFIGURED": "No Git repository is configured for runbooks.",
+      "SETUP_TOKEN_INVALID": "The setup token is missing or wrong. Read it on the server from the secrets directory (file setup_token)."
+    },
+    "auth": {
+      "invalid_credentials": "The email or password is incorrect.",
+      "invalid_email": "Enter a valid email address.",
+      "user_exists": "An account with this email already exists.",
+      "oidc_not_configured": "Single sign-on is not configured on this server.",
+      "oidc_unavailable": "The identity provider is not reachable. Try again later.",
+      "oidc_state_invalid": "The sign-in request expired or was tampered with. Start again.",
+      "oidc_login_failed": "The identity provider rejected the sign-in.",
+      "oidc_not_allowed": "Your account is not allowed to sign in here.",
+      "oidc_conflict": "This email is already linked to another identity."
+    },
+    "setup": {
+      "complete": "Setup is already complete. Sign in with your Administrator account.",
+      "tls_private_key_required": "Paste the private key for the certificate.",
+      "llm_api_key_required": "Enter an API key for the external provider."
+    },
+    "job": {
+      "mappings_not_ready": "The job cannot start until every user mapping is confirmed and valid.",
+      "invalid_transition": "The job cannot do that in its current state.",
+      "dispatch_unavailable": "The workers are not reachable. Try again shortly.",
+      "residency_blocked": "No worker is available in a region the data residency policy permits. The job is blocked until one is."
+    },
+    "mapping": {
+      "csv_invalid": "The CSV file has problems. Nothing was imported.",
+      "invalid_identity": "Enter a valid email address for both users.",
+      "not_found": "The mapping was not found."
+    },
+    "rollback": {
+      "already_rolled_back": "This batch has already been rolled back.",
+      "job_active": "Pause or wait for the job to finish before rolling back a batch.",
+      "in_progress": "A rollback of this batch is already in progress.",
+      "not_found": "This batch has not been rolled back."
+    },
+    "schedule": {
+      "invalid": "The schedule is not valid. Check the highlighted field.",
+      "not_found": "The schedule was not found."
+    },
+    "batch_not_found": "The batch was not found.",
+    "report": {
+      "assessment_not_found": "No assessment has been run for this job.",
+      "not_ready": "The report is not ready yet. Try again shortly."
+    },
+    "validation": {
+      "in_progress": "A validation of this job is already running.",
+      "not_found": "This job has not been validated yet."
+    },
+    "estimate": {
+      "needs_size": "Run an assessment or scan the source first, so the size is known.",
+      "not_found": "No estimate yet."
+    },
+    "audit": {
+      "timezone_required": "Enter the time with a time zone.",
+      "bad_range": "The end of the range must be after the start."
+    },
+    "saas": {
+      "sku_not_found": "No license of this SKU was found. Sync the provider first.",
+      "offboarding_not_found": "The offboarding plan was not found.",
+      "offboarding_not_planned": "This offboarding plan has already been confirmed.",
+      "offboarding_empty": "Choose at least one offboarding step."
+    }
+  },
+  "setup": {
+    "title": "First-run setup",
+    "progress": "Setup progress",
+    "stepHeading": "Step {{current}} of {{total}}: {{title}}",
+    "secretStored": "A value is saved. Leave this empty to keep it.",
+    "finish": "Finish setup",
+    "steps": {
+      "admin": "Administrator",
+      "tls": "TLS",
+      "notifications": "Notifications",
+      "llm": "AI assistant",
+      "review": "Review"
+    },
+    "admin": {
+      "intro": "Create the first Administrator account. You will use it to sign in and invite others.",
+      "passwordHint": "At least {{min}} characters. A passphrase works well.",
+      "confirm": "Confirm password",
+      "create": "Create Administrator",
+      "setupToken": "Setup token",
+      "setupTokenHint": "Proves you operate this server. Run: docker compose exec api cat /var/lib/ocm/secrets/setup_token"
+    },
+    "tls": {
+      "intro": "Choose how the web interface and API are served over HTTPS.",
+      "mode": "Certificate",
+      "modes": {
+        "self_signed": "Self-signed certificate",
+        "acme": "Let's Encrypt (ACME)",
+        "provided": "Upload my certificate",
+        "proxy": "TLS ends at my reverse proxy"
+      },
+      "modeHints": {
+        "self_signed": "Generated automatically. Browsers show a warning until you replace it.",
+        "acme": "Needs a public host name that points to this server.",
+        "provided": "Paste a PEM certificate chain and its private key.",
+        "proxy": "Your load balancer or ingress terminates TLS in front of the Platform."
+      },
+      "hostname": "Host name",
+      "acmeEmail": "Contact email for certificate notices",
+      "certificate": "Certificate chain (PEM)",
+      "privateKey": "Private key (PEM)"
+    },
+    "notifications": {
+      "intro": "Send a notification when a migration job completes or fails.",
+      "channels": "Notification channels",
+      "email": "Email",
+      "webhook": "Webhook",
+      "emailEnabled": "Send email notifications",
+      "smtpHost": "SMTP server",
+      "smtpPort": "SMTP port",
+      "starttls": "Use STARTTLS",
+      "smtpUsername": "SMTP user name",
+      "smtpPassword": "SMTP password",
+      "fromAddress": "From address",
+      "recipients": "Recipients",
+      "recipientsHint": "Separate addresses with commas.",
+      "webhookEnabled": "Send webhook notifications",
+      "webhookUrl": "Webhook URL",
+      "webhookSecret": "Webhook signing secret",
+      "webhookSecretHint": "Requests are signed with HMAC-SHA256 in the X-OCM-Signature header."
+    },
+    "llm": {
+      "intro": "The AI assistant helps plan migrations. It is optional and can be turned on later.",
+      "enabled": "Turn on the AI assistant",
+      "optional": "Every feature also works without it.",
+      "provider": "Language model provider",
+      "providers": {
+        "ollama": "Ollama (local)",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "localHint": "Runs on your own servers. Prompts stay on your network.",
+      "externalHint": "A cloud service. Prompts are sent outside your network.",
+      "baseUrl": "Endpoint URL",
+      "baseUrlHint": "Leave empty to use the provider default.",
+      "model": "Model",
+      "apiKey": "API key",
+      "confirmTitle": "Send prompts to an external provider?",
+      "confirmBody": "With {{provider}}, AI assistant requests leave your network. Only allowlisted metadata, such as file names, sizes, and paths, is sent. File, email, chat, and database content is never sent.",
+      "confirmAccept": "Use this provider"
+    },
+    "review": {
+      "intro": "Check the settings, then finish. You can change them later under Settings.",
+      "admin": "Administrator",
+      "assistant": "AI assistant",
+      "assistantOff": "Off"
+    }
+  },
+  "mapping": {
+    "title": "User mappings",
+    "intro": "Map each source user to a destination account. Items of a user run only after the mapping is confirmed and the destination account is found.",
+    "gateReady": "All mappings are confirmed and valid. The job can start.",
+    "gateBlocked": "The job cannot start yet: {{unconfirmed}} unconfirmed, {{invalid}} invalid, {{unvalidated}} not checked, and {{unmapped}} owners without a mapping.",
+    "download": "Download CSV",
+    "upload": "Upload CSV",
+    "autoMatch": "Match by email",
+    "validate": "Check destination accounts",
+    "confirmSelected": "Confirm selected ({{n}})",
+    "confirmAll": "Confirm all",
+    "empty": "No mappings yet. Upload a CSV file, match by email, or add one below.",
+    "select": "Select",
+    "selectOne": "Select {{source}}",
+    "source": "Source user",
+    "dest": "Destination user",
+    "method": "Origin",
+    "confirmation": "Confirmation",
+    "validity": "Destination account",
+    "actions": "Actions",
+    "confirmed": "Confirmed",
+    "unconfirmed": "Not confirmed",
+    "remove": "Remove",
+    "removeOne": "Remove the mapping of {{source}}",
+    "addTitle": "Add or change a mapping",
+    "add": "Save mapping",
+    "methods": {
+      "auto_email": "Email match",
+      "csv": "CSV file",
+      "manual": "Manual"
+    },
+    "states": {
+      "valid": "Found",
+      "invalid": "Invalid",
+      "unchecked": "Not checked"
+    },
+    "reasons": {
+      "DEST_NOT_FOUND": "No destination account has this address.",
+      "DEST_NOT_USER": "This address belongs to a group, not a user.",
+      "DEST_INACTIVE": "The destination account is suspended or disabled."
+    },
+    "autoMatched": "{{n}} mappings proposed by email. Review and confirm them.",
+    "validated": "{{valid}} valid and {{invalid}} invalid mappings.",
+    "directoryMissing": "The destination directory has not been imported yet, so accounts cannot be checked.",
+    "confirmedNotice": "Mappings confirmed.",
+    "removed": "Removed the mapping of {{source}}.",
+    "saved": "Mapping saved.",
+    "imported": "CSV imported: {{created}} added, {{updated}} changed, {{unchanged}} unchanged.",
+    "csvErrors": "Problems in the CSV file",
+    "csvIssue": "Line {{line}}: {{message}}"
+  },
+  "batches": {
+    "title": "Batches",
+    "intro": "A batch is a group of migrated items. Roll back a batch to undo its changes at the destination.",
+    "empty": "This job has no batches.",
+    "name": "Name",
+    "status": "Status",
+    "items": "Items",
+    "actions": "Actions",
+    "rollback": "Roll back",
+    "rollbackOne": "Roll back batch {{name}}",
+    "statuses": {
+      "pending": "Pending",
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed",
+      "rolled_back": "Rolled back"
+    }
+  },
+  "rollback": {
+    "title": "Roll back batch",
+    "intro": "Rolling back deletes the items this batch created, restores the previous version of items it overwrote, and removes the permissions it added.",
+    "previewTitle": "Before you roll back",
+    "total": "Items in the batch",
+    "reversible": "Can be reversed",
+    "irreversible": "Cannot be reversed",
+    "irreversibleItems": "Items that cannot be reversed",
+    "path": "Item",
+    "reason": "Reason",
+    "outcome": "Result",
+    "reasons": {
+      "NO_PRIOR_VERSION": "It overwrote a file and the destination keeps no earlier version.",
+      "NOTIFICATION_SENT": "A sharing notification was already sent.",
+      "DELETED_AT_DESTINATION": "Deletion sync removed it at the destination.",
+      "PERMISSIONS_NOT_REMOVABLE": "The destination cannot remove the permissions that were added."
+    },
+    "start": "Roll back batch",
+    "confirmTitle": "Roll back this batch?",
+    "confirmBody": "{{reversible}} items will be reversed. {{irreversible}} items cannot be reversed and stay as they are. This cannot be undone.",
+    "confirm": "Roll back",
+    "reportTitle": "Rollback report",
+    "refresh": "Refresh",
+    "summary": "{{reversed}} reversed, {{irreversible}} could not be reversed, {{failed}} failed.",
+    "statuses": {
+      "requested": "Rollback requested.",
+      "running": "Rollback in progress.",
+      "completed": "Rollback finished.",
+      "failed": "Rollback failed."
+    },
+    "outcomes": {
+      "reversed": "Reversed",
+      "irreversible": "Not reversible",
+      "failed": "Failed",
+      "nothing": "Nothing to reverse"
+    }
+  },
+  "schedule": {
+    "title": "Schedule",
+    "intro": "Start the job or a delta pass at a set time, on a recurring schedule, or within a time window. Times use the time zone of each schedule.",
+    "empty": "This job has no schedules.",
+    "kind": "Type",
+    "kinds": {
+      "at": "Once",
+      "cron": "Recurring",
+      "window": "Time window"
+    },
+    "action": "Action",
+    "actions": {
+      "run": "Start the job",
+      "delta": "Start a delta pass"
+    },
+    "actionsColumn": "Actions",
+    "when": "When",
+    "tz": "Time zone",
+    "nextRun": "Next run",
+    "lastOutcome": "Last result",
+    "never": "Not scheduled",
+    "windowDescription": "Days {{days}}, {{start}} to {{end}}",
+    "addTitle": "Add a schedule",
+    "exprAt": "Date and time",
+    "exprCron": "Cron expression",
+    "exprCronHint": "Five fields: minute hour day month weekday, for example 0 22 * * *.",
+    "exprWindow": "Days of the week",
+    "exprWindowHint": "A cron weekday field: * for every day, 1-5 for Monday to Friday.",
+    "windowStart": "Window opens",
+    "windowEnd": "Window closes",
+    "windowEndHint": "At this time the job pauses after the items in progress finish.",
+    "enabled": "Enabled",
+    "add": "Add schedule",
+    "added": "Schedule added.",
+    "delete": "Delete",
+    "deleteOne": "Delete schedule {{when}}",
+    "deleted": "Schedule deleted.",
+    "invalidField": "This value is not valid.",
+    "outcomes": {
+      "started": "Job started",
+      "delta_started": "Delta pass started",
+      "resumed": "Job resumed",
+      "paused": "Paused at window end",
+      "missed": "Window missed",
+      "mappings_not_ready": "Waiting for user mappings"
+    }
+  },
+  "throughput": {
+    "title": "Concurrency",
+    "current": "Current limit: {{limit}} items at a time ({{inProgress}} in progress).",
+    "bounds": "Adjusted automatically between {{min}} and {{max}}.",
+    "adaptiveOff": "Adaptive throughput is off for this job.",
+    "empty": "No concurrency changes yet.",
+    "chartLabel_one": "Concurrency over time, {{count}} change",
+    "chartLabel_other": "Concurrency over time, {{count}} changes",
+    "tableCaption": "Concurrency changes",
+    "time": "Time",
+    "account": "Account",
+    "old": "From",
+    "new": "To",
+    "trigger": "Reason",
+    "triggers": {
+      "rate_limit": "Rate limited by the provider",
+      "quiet": "No rate limits"
+    }
+  },
+  "reports": {
+    "title": "Job reports",
+    "tabs": "Report type",
+    "refresh": "Refresh",
+    "downloads": "Downloads",
+    "csv": "Download CSV",
+    "pdf": "Download PDF",
+    "none": "Not available",
+    "path": "Path",
+    "reason": "Reason",
+    "seconds": "{{value}} s",
+    "hours": "{{value}} h",
+    "perSecond": "{{value}}/s",
+    "firstRows": "(first {{count}} shown; download the CSV for all)",
+    "statuses": {
+      "requested": "Requested, waiting for a worker",
+      "running": "Running",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "itemStatuses": {
+      "pending": "Pending",
+      "in_progress": "In progress",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "held": "Held"
+    },
+    "summary": {
+      "tab": "Progress",
+      "title": "Progress and summary",
+      "status": "Job status: {{status}}.",
+      "live": "Updating live.",
+      "items": "Items",
+      "bytes": "Transferred",
+      "bytesOf": "{{done}} of {{total}}",
+      "duration": "Duration",
+      "throughput": "Throughput",
+      "byStatus": "Items by status",
+      "itemStatus": "Status",
+      "count": "Count",
+      "errors": "Failures by error code",
+      "errorCode": "Error code",
+      "summaryCsv": "Summary CSV",
+      "summaryPdf": "Summary PDF",
+      "itemsCsv": "Item report CSV",
+      "itemsPdf": "Item report PDF"
+    },
+    "assessment": {
+      "tab": "Assessment",
+      "title": "Pre-migration assessment",
+      "intro": "Reads source metadata only, never file contents, and lists what needs attention before you migrate.",
+      "run": "Run assessment",
+      "none": "No assessment has been run for this job.",
+      "items": "Items",
+      "size": "Size",
+      "versions": "Versions",
+      "quota": "Free space at the destination",
+      "ofType": "Items of type {{type}}",
+      "risks": "Risks",
+      "kind": "Risk",
+      "principal": "User or group",
+      "principalType": "Type",
+      "role": "Access",
+      "pathViolations": "Path problems at the destination",
+      "projectedPath": "Destination path",
+      "unsupported": "Unsupported items and their fallback",
+      "feature": "Feature",
+      "fallback": "Fallback",
+      "shares": "Shared links and external shares",
+      "largest": "Largest items",
+      "riskKinds": {
+        "unmapped_user": "Unmapped user",
+        "no_equivalent_role": "No equivalent permission",
+        "role_downgraded": "Permission downgraded",
+        "quota_shortfall": "Not enough space at the destination"
+      },
+      "violations": {
+        "invalid_chars": "Invalid characters",
+        "path_too_long": "Path too long"
+      }
+    },
+    "validation": {
+      "tab": "Validation",
+      "title": "Post-migration validation",
+      "intro": "Compares the destination with what was migrated: counts, sizes, folders, hashes, and permissions.",
+      "run": "Validate now",
+      "none": "This job has not been validated yet.",
+      "matched": "Matched",
+      "mismatched": "Mismatched",
+      "missing": "Missing",
+      "requeued": "Re-queued",
+      "requeuedColumn": "Re-queued",
+      "sourceScope": "Migrated scope",
+      "destScope": "At the destination",
+      "scope": "{{items}} items, {{size}}, {{folders}} folders",
+      "differences": "Differences",
+      "outcome": "Result",
+      "outcomes": {
+        "matched": "Matched",
+        "mismatched": "Mismatched",
+        "missing": "Missing"
+      },
+      "reasons": {
+        "missing": "Not found",
+        "size": "Size differs",
+        "hash": "Content hash differs",
+        "type": "File or folder differs",
+        "structure": "In a different folder",
+        "permissions": "Permissions differ"
+      }
+    },
+    "estimate": {
+      "tab": "Cost estimate",
+      "title": "Cost estimate",
+      "intro": "Estimates duration, worker hours, and network egress. Enter unit prices to see the cost.",
+      "computePrice": "Price per worker hour",
+      "egressPrice": "Price per GB of egress",
+      "currency": "Currency",
+      "currencyHint": "Three-letter code, for example USD or EUR.",
+      "workers": "Workers",
+      "workersHint": "Leave blank to use the job concurrency limit.",
+      "run": "Estimate",
+      "none": "No estimate yet.",
+      "resultCaption": "Estimate and actual values",
+      "metric": "Measure",
+      "estimated": "Estimated",
+      "actual": "Actual",
+      "duration": "Duration",
+      "computeHours": "Worker hours",
+      "egress": "Egress",
+      "cost": "Cost"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "intro": "Every administrative action and job change, in an append-only log that cannot be edited.",
+    "since": "From",
+    "until": "Until",
+    "action": "Action",
+    "search": "Filter",
+    "export": "Export",
+    "exportJsonl": "Export JSON Lines",
+    "exportCsv": "Export CSV",
+    "exportVerified": "Exported {{count}} entries. SHA-256 {{digest}} matches the downloaded file.",
+    "exportMismatch": "The downloaded file does not match the SHA-256 {{digest}} the server reported.",
+    "empty": "No entries match.",
+    "caption": "Audit entries ({{total}})",
+    "time": "Time",
+    "actor": "Actor",
+    "details": "Details",
+    "newer": "Newer",
+    "older": "Older"
+  },
+  "residency": {
+    "title": "Data residency",
+    "intro": "Limit the regions whose workers may run this workspace’s migrations.",
+    "enabled": "Restrict jobs to permitted regions",
+    "regions": "Permitted regions",
+    "regionsHint": "Region labels separated by commas, in order of preference, for example eu-west, eu-central.",
+    "invalidRegions": "Enter at least one region label of lowercase letters, digits, and hyphens.",
+    "workers": "Regions with a running worker: {{regions}}.",
+    "noWorkers": "No worker with a region label is running.",
+    "save": "Save",
+    "saved": "Data residency policy saved."
+  },
+  "saas": {
+    "title": "SaaS management",
+    "intro": "Apps connected to your Google Workspace and Microsoft Entra ID, license assignments, and the monthly cost of licenses nobody uses.",
+    "syncTitle": "Read apps and licenses",
+    "connector": "Admin connector",
+    "provider": "Provider",
+    "sync": "Sync now",
+    "syncQueued": "The sync has started. Refresh this page in a few minutes.",
+    "noConnectors": "Add an admin connector for Google Workspace or Microsoft Entra ID first.",
+    "providers": {
+      "google": "Google Workspace",
+      "microsoft": "Microsoft Entra ID"
+    },
+    "sources": {
+      "oauth_grant": "OAuth grant",
+      "sso": "Single sign-on"
+    },
+    "summaryTitle": "Inactive licenses",
+    "inactiveDays": "Days without sign-in",
+    "inactiveDaysHint": "A license is inactive when its user has not signed in for this many days (1 to 3650).",
+    "daysInvalid": "Enter a whole number of days from 1 to 3650.",
+    "apply": "Apply",
+    "apps": "Apps",
+    "licenses": "Licenses",
+    "inactiveLicenses": "Inactive licenses ({{days}} days)",
+    "monthlyCost": "Monthly cost of inactive licenses",
+    "unpriced_one": "{{count}} inactive license has no price, so it is not in the cost.",
+    "unpriced_other": "{{count}} inactive licenses have no price, so they are not in the cost.",
+    "skuCaption": "Licenses by SKU, with the monthly price per license",
+    "sku": "License",
+    "inactive": "Inactive",
+    "active": "Active",
+    "price": "Monthly price",
+    "priceFor": "Monthly price of {{sku}}",
+    "savePrice": "Save",
+    "priceSaved": "Price saved.",
+    "priceInvalid": "Enter a price such as 12.50, or leave it blank to clear it.",
+    "cost": "Inactive cost per month",
+    "licensesTitle": "License assignments",
+    "inactiveOnly": "Show inactive licenses only",
+    "noLicenses": "No licenses to show.",
+    "licenseCaption": "{{shown}} of {{total}} license assignments",
+    "user": "User",
+    "lastSignIn": "Last sign-in",
+    "never": "Never",
+    "status": "Status",
+    "appsTitle": "Connected apps",
+    "noApps": "No apps found yet.",
+    "appCaption": "{{shown}} of {{total}} apps",
+    "app": "App",
+    "source": "Found through",
+    "users": "Users",
+    "scopes": "Scopes",
+    "offboarding": {
+      "title": "Offboard a user",
+      "intro": "Save a plan first. Nothing changes until you confirm it.",
+      "user": "User email",
+      "userInvalid": "Enter the user's email address.",
+      "connectorRequired": "Choose an admin connector.",
+      "destRequired": "Choose where the user's data goes.",
+      "noSteps": "Choose at least one step.",
+      "transferSource": "Transfer data from",
+      "transferDest": "Transfer data to",
+      "transferKind": "Data type",
+      "noTransfer": "No data transfer",
+      "kinds": {
+        "storage": "Files",
+        "mail": "Mail",
+        "chat": "Chat"
+      },
+      "removeLicenses": "Remove the user's licenses",
+      "suspend": "Suspend the account",
+      "create": "Save plan",
+      "empty": "No offboarding plans yet.",
+      "caption": "Offboarding plans",
+      "stepsTitle": "Steps",
+      "created": "Created",
+      "actions": "Actions",
+      "run": "Confirm and run",
+      "confirmTitle": "Run this offboarding plan?",
+      "confirmBody": "This runs the following steps for {{user}}: {{steps}}. License removal and suspension cannot be undone here.",
+      "confirm": "Run plan",
+      "step": "{{step}}: {{status}}",
+      "steps": {
+        "transfer": "Data transfer job",
+        "remove_licenses": "License removal",
+        "suspend": "Account suspension"
+      },
+      "stepStatus": {
+        "planned": "planned",
+        "started": "started",
+        "done": "done",
+        "failed": "failed",
+        "skipped": "skipped",
+        "mappings_not_ready": "waiting for user mappings",
+        "blocked_residency": "blocked by data residency",
+        "enqueue_failed": "workers not reachable"
+      },
+      "status": {
+        "planned": "Waiting for confirmation",
+        "running": "Running",
+        "completed": "Completed",
+        "failed": "Failed"
+      }
+    }
+  },
+  "plans": {
+    "title": "Migration plans",
+    "intro": "Plans from the wizard, the AI assistant, runbooks and the CLI. Nothing in a plan runs until an Administrator approves the exact version shown.",
+    "empty": "There are no plans yet.",
+    "name": "Name",
+    "version": "Version",
+    "status": "Status",
+    "origin": "Created by",
+    "created": "Created",
+    "back": "Back to plans",
+    "statuses": {
+      "draft": "Draft",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "applied": "Applied",
+      "superseded": "Replaced by a newer version"
+    },
+    "origins": {
+      "wizard": "Migration wizard",
+      "ai": "AI assistant",
+      "runbook": "Runbook",
+      "gitops": "Git repository",
+      "chat": "Chat assistant",
+      "manual": "Manual or rule-based"
+    },
+    "actionTypes": {
+      "create_job": "Create job",
+      "create_batch": "Create batch",
+      "schedule": "Schedule a pass",
+      "cutover": "Cutover",
+      "map_user": "Map user",
+      "retry_items": "Retry items",
+      "database_overwrite": "Overwrite database objects"
+    },
+    "detail": {
+      "title": "Migration plan",
+      "hash": "Plan hash",
+      "approval": "Approval",
+      "approved": "Approved for this version",
+      "notApproved": "Not approved",
+      "actions": "Actions",
+      "actionId": "Action",
+      "actionType": "Type",
+      "target": "Job",
+      "flags": "Notes",
+      "destructive": "Destructive",
+      "aiShare": "Actions proposed by AI",
+      "aiProposed": "Proposed by AI",
+      "destructiveWarning_one": "This plan has {{count}} destructive action. Review it before you approve.",
+      "destructiveWarning_other": "This plan has {{count}} destructive actions. Review them before you approve.",
+      "diffTitle": "Changes since version {{version}}",
+      "diffFirst": "First version",
+      "diffNone": "No changes from the previous version.",
+      "diffCounts": "{{added}} added, {{removed}} removed, {{changed}} changed",
+      "approve": "Approve plan",
+      "approveTitle": "Approve version {{version}}?",
+      "approveBody": "You approve exactly these {{count}} actions, plan hash {{hash}}. If the plan changes, it needs a new approval.",
+      "approvedNotice": "The plan is approved.",
+      "apply": "Apply plan",
+      "applyTitle": "Apply this plan?",
+      "applyBody": "The {{count}} actions run now: jobs, batches, mappings and schedules are created.",
+      "appliedNotice": "Plan applied: {{jobs}} jobs, {{batches}} batches and {{schedules}} schedules created."
+    }
+  },
+  "ai": {
+    "title": "AI assistant",
+    "intro": "The AI assistant sees metadata only, such as names, sizes, counts and error codes. File, email, chat and database content never leaves the platform. Every feature also works without it.",
+    "status": {
+      "available": "AI features are available through {{provider}}.",
+      "unavailable": "AI features are unavailable. Everything else works as usual, and plans use the rule-based planner."
+    },
+    "providerNames": {
+      "ollama": "Ollama (local)",
+      "openai": "OpenAI",
+      "anthropic": "Anthropic"
+    },
+    "providers": {
+      "title": "Language model providers",
+      "intro": "The local Ollama server is used unless you enable an external provider. Under a data residency policy, only providers in a permitted region are used.",
+      "local": "Runs on your own server.",
+      "external": "External service: metadata fields from the allowlist are sent to it.",
+      "selected": "In use",
+      "enabled": "Use {{provider}}",
+      "model": "Model",
+      "region": "Region",
+      "regionHint": "Where the provider processes data, for example eu-west. Leave empty if unknown.",
+      "invalidRegion": "Use lowercase letters, digits and hyphens, for example eu-west.",
+      "apiKey": "API key",
+      "apiKeyHint": "Required to enable this provider. It is stored encrypted and never shown again.",
+      "hasKey": "A key is stored. Enter a new one to replace it.",
+      "confirmationStale": "The allowlist changed since you confirmed this provider. Save it again to confirm the new fields.",
+      "save": "Save {{provider}}",
+      "saved": "Provider settings saved."
+    },
+    "allowlist": {
+      "title": "Metadata allowlist",
+      "intro": "Version {{version}}. Only these fields are sent to the language model; text longer than {{maxLen}} characters is cut.",
+      "fields": "Allowed fields",
+      "fieldsHint": "One field path per line, for example source_users.email. Content names are always refused: {{denied}}.",
+      "save": "Save as new version",
+      "saved": "Allowlist version {{version}} saved."
+    },
+    "confirm": {
+      "title": "Send metadata to {{provider}}?",
+      "body": "These metadata fields will be sent to the provider: {{fields}}. File, email, chat and database content is never sent.",
+      "accept": "Enable and send these fields"
+    }
+  },
+  "wizard": {
+    "title": "Migration wizard",
+    "intro": "Six screens from choosing the source and destination to one approval. You can change every proposal before you approve.",
+    "progress": "Wizard progress",
+    "stepOf": "Step {{step}} of {{total}}:",
+    "steps": {
+      "connect": "Connect",
+      "discover": "Discover",
+      "map": "Map users",
+      "plan": "Plan",
+      "estimate": "Estimate",
+      "approve": "Approve"
+    },
+    "methods": {
+      "email": "Same email",
+      "ai": "AI assistant",
+      "rules": "Similar name",
+      "manual": "Edited"
+    },
+    "planners": {
+      "ai": "the AI assistant",
+      "rules": "the built-in rules",
+      "manual": "your edited batches"
+    },
+    "connect": {
+      "intro": "Choose the source and the destination. Add a connector here if it does not exist yet.",
+      "source": "Source",
+      "destination": "Destination",
+      "same": "The source and the destination must be different connectors.",
+      "addTitle": "Add a connector",
+      "name": "Connector name",
+      "type": "Connector type",
+      "typeHint": "For example google_drive, onedrive, box, dropbox, slack or teams.",
+      "token": "Access token",
+      "tokenHint": "Stored encrypted and never shown again. Leave empty to authorize later.",
+      "add": "Add connector"
+    },
+    "discover": {
+      "intro": "Discovery lists the source users, groups, drives, mailboxes and channels and builds the assessment report.",
+      "start": "Start discovery"
+    },
+    "map": {
+      "intro": "Users are matched by email first, then by the AI assistant or by similar names. Check each match and correct it if needed.",
+      "propose": "Propose user mappings",
+      "byAi": "Unmatched users were matched by {{provider}}.",
+      "byRules": "No AI provider was used. Unmatched users were matched by similar names.",
+      "none": "No users to map were found.",
+      "caption": "Proposed user mappings",
+      "include": "Use",
+      "includeRow": "Use the mapping for {{source}}",
+      "source": "Source user",
+      "dest": "Destination user",
+      "destFor": "Destination user for {{source}}",
+      "method": "Matched by",
+      "confidence": "Confidence"
+    },
+    "plan": {
+      "intro": "The plan splits the migration into batches and schedules the first pass, nightly delta passes and the cutover.",
+      "tz": "Time zone",
+      "tzHint": "An IANA time zone such as Europe/Berlin. Schedules use local time in this zone.",
+      "build": "Build the plan",
+      "rebuild": "Rebuild the plan with my changes",
+      "planner": "Batches were proposed by {{planner}}.",
+      "initial": "First pass",
+      "cutover": "Cutover",
+      "timezone": "Time zone",
+      "batches": "Batches",
+      "batchName": "Batch name",
+      "owners": "Owners",
+      "batchNameFor": "Name of batch {{number}}",
+      "ownersFor": "Owners of batch {{number}}, separated by commas"
+    },
+    "estimate": {
+      "intro": "Estimated duration and cost of the plan, and the options that can overwrite data.",
+      "duration": "Estimated duration",
+      "hours": "{{hours}} hours",
+      "items": "Items",
+      "size": "Size",
+      "cost": "Estimated cost",
+      "noPrices": "No prices entered",
+      "destructiveTitle": "Destructive options",
+      "overwrite": "Destination objects to overwrite",
+      "overwriteHint": "Database objects only, separated by commas. Leave empty to never overwrite.",
+      "update": "Update the plan"
+    },
+    "approve": {
+      "intro": "Approving runs all {{count}} actions of this exact plan version.",
+      "needsAdmin": "An Administrator must approve this plan.",
+      "applied": "The plan was applied. The first pass, delta passes and cutover are scheduled.",
+      "viewPlan": "View the plan"
+    }
+  },
+  "assistant": {
+    "title": "Chat assistant",
+    "intro": "Ask the assistant to create plan drafts, check job status, pause or resume jobs, run assessments or build reports. It acts with your permissions.",
+    "log": "Conversation",
+    "you": "You:",
+    "assistant": "Assistant:",
+    "message": "Message",
+    "hint": "For example: pause the job that copies the finance drive.",
+    "send": "Send",
+    "action": "Action",
+    "confirmTitle": "Confirm this action",
+    "confirm": "Confirm and run",
+    "executed": "Done: {{action}}.",
+    "failed": "{{action}} failed: {{reason}}.",
+    "confirmNeeded": "{{action}} needs your confirmation before it runs.",
+    "reasons": {
+      "no_matching_action": "No available action does this.",
+      "unknown_action": "There is no action called {{action}}.",
+      "invalid_params": "The action {{action}} was asked with invalid details.",
+      "forbidden_role": "Your role does not allow {{action}}."
+    }
+  }
+}

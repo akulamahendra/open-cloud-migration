@@ -1,0 +1,263 @@
+# Hand-authored cassette modeled on documented Microsoft Graph v1.0 Teams responses: the
+# export API (channels/getAllMessages), shares/driveItem downloads, and the migration-mode
+# import API (channelCreationMode=migration, startMigration, message import with
+# createdDateTime and from, filesFolder uploads, completeMigration). Replayed by
+# tests/test_mail_chat_cassettes.py::test_teams_cassette_replay.
+scenario: >-
+  Teams team T1 as a source: client-credentials token, members, channels, two pages of
+  getAllMessages (a reply listed before its parent, a system message), and an attachment
+  read through /shares (302 to SharePoint). Team T2 as a destination driven by the
+  ChatMigrator: a new channel in migration mode, an existing channel put into migration
+  mode, an attachment uploaded to the channel's SharePoint folder, a message imported as its
+  mapped author with the original timestamp referencing the file, a reply from an unmapped
+  author imported as the fallback account with the "Originally posted by" prefix, and
+  completeMigration for both channels.
+params:
+  tenant: contoso.onmicrosoft.com
+  source_team: T1
+  dest_team: T2
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; odata.metadata=minimal
+interactions:
+  # 1. client credentials grant
+  - request:
+      method: POST
+      url: https://login.microsoftonline.com/contoso.onmicrosoft.com/oauth2/v2.0/token
+      form:
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+        grant_type: client_credentials
+        scope: https://graph.microsoft.com/.default
+    response:
+      status: 200
+      headers: {Content-Type: application/json; charset=utf-8}
+      json: {token_type: Bearer, expires_in: 3599, access_token: REDACTED_ACCESS_TOKEN}
+
+  # 2. team members (aadUserConversationMember), for author email addresses
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/teams/T1/members
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {"@odata.type": "#microsoft.graph.aadUserConversationMember", id: mem1, displayName: Adele Vance, userId: u-adele, email: Adele@contoso.com, roles: [owner]}
+          - {"@odata.type": "#microsoft.graph.aadUserConversationMember", id: mem2, displayName: Alex Wilber, userId: u-alex, email: alex@contoso.com, roles: []}
+
+  # 3. channels
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/teams/T1/channels
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: "19:gen@thread.tacv2", displayName: General, membershipType: standard, createdDateTime: "2024-12-01T09:00:00Z"}
+          - {id: "19:priv@thread.tacv2", displayName: Secret, membershipType: private, createdDateTime: "2024-12-01T09:30:00Z"}
+
+  # 4-5. export API: every channel message and reply of the team, two pages
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/teams/T1/channels/getAllMessages
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - id: "1733133900000"
+            replyToId: "1733133600000"
+            messageType: message
+            createdDateTime: "2024-12-02T10:05:00Z"
+            channelIdentity: {teamId: T1, channelId: "19:gen@thread.tacv2"}
+            from: {user: {id: u-alex, displayName: Alex Wilber, userIdentityType: aadUser}}
+            body: {contentType: html, content: "<p>Thanks!</p>"}
+            attachments: []
+            reactions: []
+          - id: "1733133600000"
+            replyToId: null
+            messageType: message
+            createdDateTime: "2024-12-02T10:00:00Z"
+            channelIdentity: {teamId: T1, channelId: "19:gen@thread.tacv2"}
+            from: {user: {id: u-adele, displayName: Adele Vance, userIdentityType: aadUser}}
+            body: {contentType: html, content: "<p>Report attached</p><attachment id=\"a1\"></attachment>"}
+            attachments:
+              - id: a1
+                contentType: reference
+                contentUrl: https://contoso.sharepoint.com/sites/Eng/Shared Documents/General/report.txt
+                name: report.txt
+            reactions:
+              - reactionType: like
+                createdDateTime: "2024-12-02T10:06:00Z"
+                user: {user: {id: u-alex, displayName: Alex Wilber}}
+        "@odata.nextLink": https://graph.microsoft.com/v1.0/teams/T1/channels/getAllMessages?$top=2&$skiptoken=PAGE2
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/teams/T1/channels/getAllMessages
+      query: {$top: "2", $skiptoken: PAGE2}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - id: "1733137200000"
+            messageType: systemEventMessage
+            createdDateTime: "2024-12-02T11:00:00Z"
+            channelIdentity: {teamId: T1, channelId: "19:gen@thread.tacv2"}
+            body: {contentType: html, content: "<systemEventMessage/>"}
+          - id: "1733140800000"
+            replyToId: null
+            messageType: message
+            createdDateTime: "2024-12-02T12:00:00Z"
+            channelIdentity: {teamId: T1, channelId: "19:priv@thread.tacv2"}
+            from: {user: {id: u-adele, displayName: Adele Vance}}
+            body: {contentType: text, content: Private note}
+
+  # 6-7. attachment read: shares/{u!...}/driveItem/content redirects to a download URL
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/shares/u!aHR0cHM6Ly9jb250b3NvLnNoYXJlcG9pbnQuY29tL3NpdGVzL0VuZy9TaGFyZWQgRG9jdW1lbnRzL0dlbmVyYWwvcmVwb3J0LnR4dA/driveItem/content
+      headers: *auth
+    response:
+      status: 302
+      headers:
+        Location: https://contoso.sharepoint.com/sites/Eng/_layouts/15/download.aspx?UniqueId=abc&tempauth=REDACTED_TEMPAUTH
+  - request:
+      method: GET
+      url: https://contoso.sharepoint.com/sites/Eng/_layouts/15/download.aspx
+      query: {UniqueId: abc, tempauth: REDACTED_TEMPAUTH}
+    response:
+      status: 200
+      headers: {Content-Type: application/octet-stream}
+      body_b64: cXVhcnRlcmx5IHJlcG9ydAo=
+
+  # 8. destination: a new channel created in migration mode (General -> T2)
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels
+      headers: *auth
+      json:
+        "@microsoft.graph.channelCreationMode": migration
+        displayName: General
+        membershipType: standard
+        createdDateTime: "2024-12-01T09:00:00Z"
+    response:
+      status: 201
+      headers: *json
+      json: {id: "19:new@thread.tacv2", displayName: General, membershipType: standard}
+
+  # 9-10. the attachment goes to the channel's SharePoint folder first
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels/19:new@thread.tacv2/filesFolder
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: 01FOLDER
+        name: General
+        webUrl: https://contoso.sharepoint.com/sites/Mig/Shared%20Documents/General
+        parentReference: {driveId: "b!drive", driveType: documentLibrary}
+  - request:
+      method: PUT
+      url: https://graph.microsoft.com/v1.0/drives/b!drive/items/01FOLDER:/report.txt:/content
+      query: {"@microsoft.graph.conflictBehavior": rename}
+      headers:
+        Authorization: Bearer REDACTED_ACCESS_TOKEN
+        Content-Type: application/octet-stream
+      body_size: 17
+      body_sha256: 8a3c67892f82af22b58377b8e85bb41899053788d3aa3b81d2e6b4580e917c29
+    response:
+      status: 201
+      headers: *json
+      json:
+        id: 01FILE
+        name: report.txt
+        size: 17
+        webUrl: https://contoso.sharepoint.com/sites/Mig/Shared%20Documents/General/report.txt
+
+  # 11-12. the mapped author, then the message imported with original time and author
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com
+      query: {$select: "id,displayName"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {id: u-adele-dst, displayName: Adele Vance}
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels/19:new@thread.tacv2/messages
+      headers: *auth
+      json:
+        createdDateTime: "2024-12-02T10:00:00Z"
+        from: {user: {id: u-adele-dst, displayName: Adele Vance, userIdentityType: aadUser}}
+        body:
+          contentType: html
+          content: Report attached<attachment id="5311614a-3afd-5654-aa55-51841b346fb6"></attachment>
+        attachments:
+          - id: 5311614a-3afd-5654-aa55-51841b346fb6
+            contentType: reference
+            contentUrl: https://contoso.sharepoint.com/sites/Mig/Shared%20Documents/General/report.txt
+            name: report.txt
+    response:
+      status: 201
+      headers: *json
+      json: {id: "1733133600111", createdDateTime: "2024-12-02T10:00:00Z"}
+
+  # 13-14. the unmapped author's reply, imported as the fallback account
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/migration-bot@contoso.com
+      query: {$select: "id,displayName"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {id: u-bot, displayName: Migration Bot}
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels/19:new@thread.tacv2/messages/1733133600111/replies
+      headers: *auth
+      json:
+        createdDateTime: "2024-12-02T10:05:00Z"
+        from: {user: {id: u-bot, displayName: Migration Bot, userIdentityType: aadUser}}
+        body: {contentType: html, content: "Originally posted by Alex Wilber<br><br>Thanks!"}
+    response:
+      status: 201
+      headers: *json
+      json: {id: "1733133900111", replyToId: "1733133600111"}
+
+  # 15. completeMigration for the new channel
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels/19:new@thread.tacv2/completeMigration
+      headers: *auth
+    response:
+      status: 204
+
+  # 16-17. an existing channel (Ops -> T2/19:old) put into migration mode, then completed
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels/19:old@thread.tacv2/startMigration
+      headers: *auth
+      json: {conversationCreationDateTime: "2024-11-01T08:00:00Z"}
+    response:
+      status: 204
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/teams/T2/channels/19:old@thread.tacv2/completeMigration
+      headers: *auth
+    response:
+      status: 204

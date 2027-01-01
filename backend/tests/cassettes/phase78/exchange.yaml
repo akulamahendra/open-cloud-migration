@@ -1,0 +1,296 @@
+# Hand-authored cassette modeled on documented Microsoft identity platform and Microsoft
+# Graph v1.0 (mailFolders, message, event, contact) responses. Replayed by
+# tests/test_mail_chat_cassettes.py::test_exchange_cassette_replay.
+scenario: >-
+  Exchange Online mailbox, app-only: client-credentials token, mail folders breadth-first
+  with paged messages (@odata.nextLink), events and contacts, the MIME of one message, one
+  event and one contact; then as a destination: the well-known Inbox, a child folder created
+  after a displayName lookup, a MIME import followed by the PATCH that sets isRead,
+  categories and the PR_MESSAGE_FLAGS / PR_MESSAGE_DELIVERY_TIME / PR_CLIENT_SUBMIT_TIME
+  extended properties, an event (transactionId = iCalUID), a contact, and a delete.
+params:
+  tenant: contoso.onmicrosoft.com
+  mailbox: adele@contoso.com
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; odata.metadata=minimal
+  select: &select >-
+    id,internetMessageId,from,toRecipients,ccRecipients,sentDateTime,receivedDateTime,isRead,categories,createdDateTime,lastModifiedDateTime
+interactions:
+  # 1. client credentials grant
+  - request:
+      method: POST
+      url: https://login.microsoftonline.com/contoso.onmicrosoft.com/oauth2/v2.0/token
+      form:
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+        grant_type: client_credentials
+        scope: https://graph.microsoft.com/.default
+    response:
+      status: 200
+      headers: {Content-Type: application/json; charset=utf-8}
+      json:
+        token_type: Bearer
+        expires_in: 3599
+        ext_expires_in: 3599
+        access_token: REDACTED_ACCESS_TOKEN
+
+  # 2. top-level mail folders
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: AAInbox, displayName: Inbox, parentFolderId: AARoot, childFolderCount: 1, totalItemCount: 1}
+
+  # 3-4. Inbox messages in two pages
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAInbox/messages
+      query: {$top: "2", $select: *select}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - id: AAMsg1
+            internetMessageId: "<e1@contoso.com>"
+            from: {emailAddress: {name: Adele Vance, address: Adele@contoso.com}}
+            toRecipients: [{emailAddress: {name: Alex Wilber, address: alex@contoso.com}}]
+            ccRecipients: []
+            sentDateTime: "2025-01-02T08:30:00Z"
+            receivedDateTime: "2025-01-02T08:31:00Z"
+            createdDateTime: "2025-01-02T08:31:00Z"
+            lastModifiedDateTime: "2025-01-02T08:40:00Z"
+            isRead: false
+            categories: [Blue category]
+        "@odata.nextLink": https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAInbox/messages?$top=2&$skip=2&$select=id,internetMessageId,from,toRecipients,ccRecipients,sentDateTime,receivedDateTime,isRead,categories,createdDateTime,lastModifiedDateTime
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAInbox/messages
+      query: {$top: "2", $skip: "2", $select: *select}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {value: []}
+
+  # 5-7. Inbox child folders, then the child's (empty) messages and children
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAInbox/childFolders
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: AAProj, displayName: Projects, parentFolderId: AAInbox, childFolderCount: 0}
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAProj/messages
+      query: {$top: "2", $select: *select}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {value: []}
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAProj/childFolders
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {value: []}
+
+  # 8-9. events and contacts
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/events
+      query: {$top: "2", $select: "id,iCalUId,createdDateTime,lastModifiedDateTime"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - id: AAEv
+            iCalUId: 040000008200E00074C5B7101A82E008
+            createdDateTime: "2024-12-30T10:00:00Z"
+            lastModifiedDateTime: "2024-12-30T11:00:00Z"
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/contacts
+      query: {$top: "2", $select: "id,createdDateTime,lastModifiedDateTime"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: AACt, createdDateTime: "2024-11-01T10:00:00Z", lastModifiedDateTime: "2024-11-02T10:00:00Z"}
+
+  # 10. message MIME content
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/messages/AAMsg1/$value
+      headers: *auth
+    response:
+      status: 200
+      headers: {Content-Type: message/rfc822}
+      body_b64: TWVzc2FnZS1JRDogPGUxQGNvbnRvc28uY29tPg0KRnJvbTogQWRlbGUgPGFkZWxlQGNvbnRvc28uY29tPg0KVG86IGFsZXhAY29udG9zby5jb20NCkRhdGU6IFRodSwgMDIgSmFuIDIwMjUgMDg6MzA6MDAgKzAwMDANClN1YmplY3Q6IFN0YXR1cw0KDQpBbGwgZ29vZA0K
+
+  # 11-12. event and contact documents
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/events/AAEv
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: AAEv
+        iCalUId: 040000008200E00074C5B7101A82E008
+        subject: Planning
+        body: {contentType: html, content: Agenda}
+        start: {dateTime: "2025-01-07T15:00:00.0000000", timeZone: UTC}
+        end: {dateTime: "2025-01-07T16:00:00.0000000", timeZone: UTC}
+        isAllDay: false
+        location: {displayName: Teams}
+        organizer: {emailAddress: {name: Adele Vance, address: adele@contoso.com}}
+        attendees:
+          - {type: required, emailAddress: {name: Alex Wilber, address: Alex@contoso.com}}
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/contacts/AACt
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: AACt
+        displayName: Alex Wilber
+        givenName: Alex
+        surname: Wilber
+        emailAddresses: [{name: Alex, address: alex@contoso.com}]
+        businessPhones: ["+1 425 555 0109"]
+        mobilePhone: null
+        companyName: Contoso
+        jobTitle: Marketing
+
+  # 13. destination: the well-known Inbox
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/inbox
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {id: AAInboxDst, displayName: Inbox}
+
+  # 14-15. child folder lookup by displayName, then create
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAInboxDst/childFolders
+      query: {$filter: "displayName eq 'Archive 2024'"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {value: []}
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAInboxDst/childFolders
+      headers: *auth
+      json: {displayName: Archive 2024}
+    response:
+      status: 201
+      headers: *json
+      json: {id: AAArch, displayName: Archive 2024, parentFolderId: AAInboxDst}
+
+  # 16. MIME import: the base64 MIME message as text/plain
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/mailFolders/AAArch/messages
+      headers:
+        Authorization: Bearer REDACTED_ACCESS_TOKEN
+        Content-Type: text/plain
+      body_size: 204
+      body_sha256: 12201e4e7a378d777d2eb4d931fe00233b58eb3b7d17408d5e4b8ab0f0532ebd
+    response:
+      status: 201
+      headers: *json
+      json: {id: AAMsgNew, isDraft: true, internetMessageId: "<e1@contoso.com>"}
+
+  # 17. read state, categories and the original times as MAPI extended properties
+  - request:
+      method: PATCH
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/messages/AAMsgNew
+      headers: *auth
+      json:
+        isRead: false
+        singleValueExtendedProperties:
+          - {id: Integer 0x0E07, value: "0"}
+          - {id: SystemTime 0x0E06, value: "2025-01-02T08:31:00Z"}
+          - {id: SystemTime 0x0039, value: "2025-01-02T08:30:00Z"}
+        categories: [Blue category]
+    response:
+      status: 200
+      headers: *json
+      json: {id: AAMsgNew, isRead: false}
+
+  # 18. event with the source iCalUID as transactionId
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/events
+      headers: *auth
+      json:
+        subject: Planning
+        body: {contentType: text, content: Agenda}
+        start: {dateTime: "2025-01-07T15:00:00.0000000", timeZone: UTC}
+        end: {dateTime: "2025-01-07T16:00:00.0000000", timeZone: UTC}
+        location: {displayName: Teams}
+        isAllDay: false
+        attendees: [{emailAddress: {address: alex@contoso.com}, type: required}]
+        transactionId: 040000008200E00074C5B7101A82E008
+    response:
+      status: 201
+      headers: *json
+      json: {id: AAEvNew, iCalUId: 040000008200E00074C5B7101A82E999}
+
+  # 19. contact
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/contacts
+      headers: *auth
+      json:
+        givenName: Alex
+        surname: Wilber
+        displayName: Alex Wilber
+        emailAddresses: [{address: alex@contoso.com, name: Alex Wilber}]
+        businessPhones: ["+1 425 555 0109"]
+        companyName: Contoso
+        jobTitle: Marketing
+    response:
+      status: 201
+      headers: *json
+      json: {id: AACtNew, displayName: Alex Wilber}
+
+  # 20. rollback of the imported message
+  - request:
+      method: DELETE
+      url: https://graph.microsoft.com/v1.0/users/adele@contoso.com/messages/AAMsgNew
+      headers: *auth
+    response:
+      status: 204

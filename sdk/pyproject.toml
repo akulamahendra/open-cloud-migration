@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ocm-connector-sdk"
+version = "0.1.0"
+description = "Open Cloud Migration Connector plugin SDK"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+classifiers = ["License :: OSI Approved :: Apache Software License", "Programming Language :: Python :: 3.12", "Development Status :: 3 - Alpha"]
+# The interface, LocalFolderConnector and the manifest use the standard library only.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/akulamahendra/open-cloud-migration"
+Issues = "https://github.com/akulamahendra/open-cloud-migration/issues"
+Changelog = "https://github.com/akulamahendra/open-cloud-migration/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+# The ocm-conformance suite and its pytest plugin.
+conformance = ["pytest>=8.3"]
+dev = [
+  "pytest>=8.3",
+  "hypothesis>=6.120",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[project.scripts]
+ocm-conformance = "ocm_connector_sdk.conformance.cli:main"
+
+[project.entry-points.pytest11]
+ocm_conformance = "ocm_connector_sdk.conformance.plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ocm_connector_sdk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]

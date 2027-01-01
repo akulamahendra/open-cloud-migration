@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-cloud-migration.org/schemas/ocm-plugin.schema.json",
+  "title": "ocm-plugin.toml",
+  "description": "Manifest of an Open Cloud Migration Connector plugin, as parsed from TOML. TOML date-times appear as RFC 3339 strings. ocm_connector_sdk.manifest.parse_manifest applies the same rules and also checks that each operation listed has the capability it needs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "plugin", "connector", "signature"],
+  "properties": {
+    "manifest_version": { "const": 1 },
+    "plugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "interface_version", "author", "license", "platform_compat"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9._-]{0,98}[a-z0-9])?$" },
+        "version": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[0-9]+(\\.[0-9]+)*((a|b|rc)[0-9]+)?(\\.post[0-9]+)?(\\.dev[0-9]+)?$"
+        },
+        "interface_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "author": { "type": "string", "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "license": { "type": "string", "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "platform_compat": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^ *(~=|==|!=|<=|>=|<|>) *[0-9]+(\\.[0-9]+)*(\\.\\*)? *(, *(~=|==|!=|<=|>=|<|>) *[0-9]+(\\.[0-9]+)*(\\.\\*)? *)*$"
+        },
+        "description": { "type": "string", "maxLength": 500, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "homepage": { "type": "string", "maxLength": 500, "pattern": "^https://[^ ]+$" }
+      }
+    },
+    "connector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry_point", "kind", "capabilities"],
+      "properties": {
+        "entry_point": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+        },
+        "kind": { "enum": ["storage", "mail", "chat", "database"] },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "hash",
+              "versions",
+              "timestamps",
+              "change_feed",
+              "import_mode",
+              "cdc",
+              "permissions",
+              "resumable_upload",
+              "export",
+              "native_import",
+              "directory"
+            ]
+          }
+        },
+        "operations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "authorize",
+              "refresh",
+              "enumerate",
+              "read",
+              "write",
+              "delete",
+              "read_permissions",
+              "write_permissions",
+              "restore_version",
+              "list_versions",
+              "read_version",
+              "export",
+              "changes",
+              "list_users",
+              "list_groups"
+            ]
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method"],
+      "properties": {
+        "method": { "enum": ["sigstore", "minisign", "none"] },
+        "artifact": { "type": "string", "maxLength": 255, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]*\\.whl$" },
+        "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "signature_file": { "type": "string", "maxLength": 255, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]*$" },
+        "public_key": { "type": "string", "maxLength": 500, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "identity": { "type": "string", "maxLength": 500, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "issuer": { "type": "string", "maxLength": 500, "pattern": "^https://[^ ]+$" }
+      },
+      "dependentRequired": {
+        "artifact": ["artifact_sha256"],
+        "artifact_sha256": ["artifact"]
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "method": { "const": "none" } } },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["signature_file"] },
+                { "required": ["public_key"] },
+                { "required": ["identity"] },
+                { "required": ["issuer"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": { "properties": { "method": { "const": "minisign" } } },
+          "then": {
+            "required": ["artifact", "artifact_sha256", "signature_file", "public_key"],
+            "not": { "anyOf": [{ "required": ["identity"] }, { "required": ["issuer"] }] }
+          }
+        },
+        {
+          "if": { "properties": { "method": { "const": "sigstore" } } },
+          "then": {
+            "required": ["artifact", "artifact_sha256", "signature_file", "identity", "issuer"],
+            "not": { "required": ["public_key"] }
+          }
+        }
+      ]
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suite_version", "interface_version", "passed", "failed", "skipped", "run_at"],
+      "properties": {
+        "suite_version": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[0-9]+(\\.[0-9]+)*((a|b|rc)[0-9]+)?(\\.post[0-9]+)?(\\.dev[0-9]+)?$"
+        },
+        "interface_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "run_at": { "type": "string", "format": "date-time" },
+        "report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

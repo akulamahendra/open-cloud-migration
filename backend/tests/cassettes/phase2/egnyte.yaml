@@ -1,0 +1,417 @@
+# Hand-authored cassette modeled on documented Egnyte Public API responses (puboauth/token,
+# v1/fs, v1/fs-content, v1/fs-content-chunked, v1/events, v2/perms, v2/users).
+# Replayed by tests/test_connector_cassettes_phase2.py::test_egnyte_cassette_replay.
+# Tokens are REDACTED_* placeholders.
+scenario: >-
+  Egnyte (acme.egnyte.com, root /Shared): OAuth code exchange, the first change pass (latest
+  event id, an offset/count walk, and an empty event page), read, simple upload with
+  Last-Modified and SHA-512, a two-chunk upload, a folder with user (email resolved through
+  SCIM) and group permissions, versions, file-system events, and deleting the uploads and
+  the folder.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+  share_with: bob@example.com
+  share_domain: example.com
+  domain: acme
+  share_group: Finance
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json
+  projects: &projects
+    name: Projects
+    path: /Shared/Projects
+    folder_id: 8f4a1c2e-3b5d-4e6f-9a7b-1c2d3e4f5a6b
+    is_folder: true
+    lastModified: 1678810800000
+    uploaded: 1673341200000
+  notes: &notes
+    name: notes.txt
+    path: /Shared/notes.txt
+    is_folder: false
+    size: 78
+    checksum: 268b6020547c19129b0b6c42d36d203e6bca793acfac7e5df2b063de1535a677573229fab7137583ea394f7c442688b5e37adcc0f1b9bab8389ff321c0d55369
+    last_modified: Sat, 20 May 2023 13:02:44 GMT
+    uploaded_by: megan
+    entry_id: e0b1c2d3-0002-4a5b-8c9d-0e1f2a3b4c5d
+    group_id: 9d8c7b6a-0001-4f5e-8d7c-6b5a4f3e2d1c
+    num_versions: 2
+    locked: false
+  budget: &budget
+    name: budget.xlsx
+    path: /Shared/budget.xlsx
+    is_folder: false
+    size: 8192
+    checksum: 88198747f4df734328f1a7272b9e11a72b5b6512a20ab5ca8047effbf199e8cce1e8734a131af80da378fcac805759f81493d62c27c9afd0ff53c45010346280
+    last_modified: Wed, 01 Feb 2023 10:00:00 GMT
+    uploaded_by: megan
+    entry_id: e0b1c2d3-0010-4a5b-8c9d-0e1f2a3b4c5d
+    group_id: 9d8c7b6a-0002-4f5e-8d7c-6b5a4f3e2d1c
+    num_versions: 1
+    locked: false
+  plan: &plan
+    name: plan.pdf
+    path: /Shared/Projects/plan.pdf
+    is_folder: false
+    size: 20480
+    checksum: e699c7dedefcbd800e4139f0e307c559845d83b91dbc77b4659f1fbf9c95613802d5c2cf1a48142fc3badd36c7ea18e7f53f57d84599c12fee303ff593f371a5
+    last_modified: Tue, 14 Mar 2023 16:20:00 GMT
+    uploaded_by: megan
+    entry_id: e0b1c2d3-0020-4a5b-8c9d-0e1f2a3b4c5d
+    group_id: 9d8c7b6a-0003-4f5e-8d7c-6b5a4f3e2d1c
+    num_versions: 1
+    locked: false
+  small: &small
+    name: ocm-cassette-small.txt
+    path: /Shared/ocm-cassette-small.txt
+    is_folder: false
+    size: 33
+    checksum: 80c378a1eb40770e53ef7b5d82225d7494f1eaa0f64676e20cc95d5c2b8df189208be5e07b99c2dc771a811cc54bd318797e5d126a8649509ac1ec3f0888077f
+    last_modified: Wed, 07 Jun 2023 08:09:10 GMT
+    uploaded_by: adele
+    entry_id: e0b1c2d3-0101-4a5b-8c9d-0e1f2a3b4c5d
+    group_id: c1a2b3d4-0001-4e5f-8a9b-0c1d2e3f4a5b
+    num_versions: 1
+    locked: false
+  large: &large
+    name: ocm-cassette-large.bin
+    path: /Shared/ocm-cassette-large.bin
+    is_folder: false
+    size: 10690560
+    checksum: 2-2-10485760-b104a5cb5f3308b2e35dcc5aacdfe4fcd72a1ceaf2503135032dd217b452106727dac75fa46ad2100eea055fb5a02216ebbfbac4083f52dd67869579ae6f55c6
+    last_modified: Sat, 08 Jul 2023 09:10:11 GMT
+    uploaded_by: adele
+    entry_id: e0b1c2d3-0102-4a5b-8c9d-0e1f2a3b4c5d
+    group_id: c1a2b3d4-0002-4e5f-8a9b-0c1d2e3f4a5b
+    num_versions: 1
+    locked: false
+  not_found: &not_found
+    status: 404
+    headers: *json
+    json: {errorMessage: Item not found}
+  ok_empty: &ok_empty
+    status: 200
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange on the customer's domain (tokens last 30 days)
+  - request:
+      method: POST
+      url: https://acme.egnyte.com/puboauth/token
+      form:
+        client_id: REDACTED_CLIENT_ID
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        scope: Egnyte.filesystem Egnyte.permission Egnyte.user
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json: {access_token: REDACTED_ACCESS_TOKEN, token_type: bearer, expires_in: 2592000}
+
+  # 2. first change pass: the latest event id
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/events/cursor
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {timestamp: "2024-01-02T03:04:05.000+0000", oldest_event_id: 1200, latest_event_id: 4501}
+
+  # 3-5. ...then the tree under /Shared: two pages of count=2, then Projects
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared
+      query: {list_content: "true", offset: "0", count: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        name: Shared
+        path: /Shared
+        folder_id: 0b1c2d3e-0000-4f5a-8b9c-0d1e2f3a4b5c
+        is_folder: true
+        offset: 0
+        count: 2
+        total_count: 3
+        folders: [*projects]
+        files: [*notes]
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared
+      query: {list_content: "true", offset: "2", count: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        name: Shared
+        path: /Shared
+        folder_id: 0b1c2d3e-0000-4f5a-8b9c-0d1e2f3a4b5c
+        is_folder: true
+        offset: 2
+        count: 2
+        total_count: 3
+        folders: []
+        files: [*budget]
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/Projects
+      query: {list_content: "true", offset: "0", count: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        name: Projects
+        path: /Shared/Projects
+        folder_id: 8f4a1c2e-3b5d-4e6f-9a7b-1c2d3e4f5a6b
+        is_folder: true
+        offset: 0
+        count: 2
+        total_count: 1
+        files: [*plan]
+
+  # 6. ...and the events since the walk started: none (204)
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/events
+      query: {id: "4501", type: file_system, count: "100", folder: /Shared}
+      headers: *auth
+    response:
+      status: 204
+
+  # 7. read notes.txt by group id
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs-content/ids/file/9d8c7b6a-0001-4f5e-8d7c-6b5a4f3e2d1c
+      headers: *auth
+    response:
+      status: 200
+      headers: {Content-Type: application/octet-stream}
+      text: |
+        Quarterly planning notes
+        - migrate shared drives first
+        - keep version history
+
+  # 8-9. small upload: path lookup (404), then the raw bytes with SHA-512 and Last-Modified
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-small.txt
+      headers: *auth
+    response: *not_found
+  - request:
+      method: POST
+      url: https://acme.egnyte.com/pubapi/v1/fs-content/Shared/ocm-cassette-small.txt
+      headers:
+        <<: *auth
+        Content-Type: application/octet-stream
+        X-Sha512-Checksum: 80c378a1eb40770e53ef7b5d82225d7494f1eaa0f64676e20cc95d5c2b8df189208be5e07b99c2dc771a811cc54bd318797e5d126a8649509ac1ec3f0888077f
+        Last-Modified: Wed, 07 Jun 2023 08:09:10 GMT
+      body_size: 33
+      body_sha256: 20b47e7c4f0e1e64f509dabfe6cba5a6bd9f220970fd45159c3982bc21ea1ee4
+    response:
+      status: 200
+      headers: *json
+      json:
+        checksum: 80c378a1eb40770e53ef7b5d82225d7494f1eaa0f64676e20cc95d5c2b8df189208be5e07b99c2dc771a811cc54bd318797e5d126a8649509ac1ec3f0888077f
+        group_id: c1a2b3d4-0001-4e5f-8a9b-0c1d2e3f4a5b
+        entry_id: e0b1c2d3-0101-4a5b-8c9d-0e1f2a3b4c5d
+
+  # 10-12. chunked upload: path lookup (404), a 10 MiB chunk (the reply carries the upload
+  # id), and the last chunk, whose reply has the composite chunked checksum
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-large.bin
+      headers: *auth
+    response: *not_found
+  - request:
+      method: POST
+      url: https://acme.egnyte.com/pubapi/v1/fs-content-chunked/Shared/ocm-cassette-large.bin
+      headers:
+        <<: *auth
+        Content-Type: application/octet-stream
+        X-Egnyte-Chunk-Num: "1"
+        X-Egnyte-Chunk-Sha512-Checksum: dda127e76d7e04e2ce1274ee07e295acd1375ad7b159e5f13011f4f204b491e6059420dda1ba59c93872731e301a729da05dd2ad8d2aeb4af47322443763d70e
+      body_size: 10485760
+      body_sha256: 44f9296993796e201208c6c245b9515d36b62c87d0be4459ff347bfa054cd527
+    response:
+      status: 200
+      headers:
+        X-Egnyte-Upload-Id: 7b1d53a7-e3f8-4c31-a6f4-c1b9e7e2c3d5
+        X-Egnyte-Chunk-Sha512-Checksum: dda127e76d7e04e2ce1274ee07e295acd1375ad7b159e5f13011f4f204b491e6059420dda1ba59c93872731e301a729da05dd2ad8d2aeb4af47322443763d70e
+  - request:
+      method: POST
+      url: https://acme.egnyte.com/pubapi/v1/fs-content-chunked/Shared/ocm-cassette-large.bin
+      headers:
+        <<: *auth
+        Content-Type: application/octet-stream
+        X-Egnyte-Upload-Id: 7b1d53a7-e3f8-4c31-a6f4-c1b9e7e2c3d5
+        X-Egnyte-Chunk-Num: "2"
+        X-Egnyte-Last-Chunk: "true"
+        X-Egnyte-Chunk-Sha512-Checksum: 83fbaa59c5d5cf4c7f5d9ba0b71b91ebcc4094a0b165ee165652533be806c29549889be52efca2e2a5d2474f1a5a30f3e907f6dc6f72b4d0258b5f54c03f34a5
+        Last-Modified: Sat, 08 Jul 2023 09:10:11 GMT
+      body_size: 204800
+      body_sha256: ee4c3091ed779577afd7ecde39b8265d13a2440d40f5e5cfe64fddd68a4e4b58
+    response:
+      status: 200
+      headers:
+        Content-Type: application/json
+        X-Egnyte-Upload-Id: 7b1d53a7-e3f8-4c31-a6f4-c1b9e7e2c3d5
+        X-Egnyte-Chunk-Sha512-Checksum: 83fbaa59c5d5cf4c7f5d9ba0b71b91ebcc4094a0b165ee165652533be806c29549889be52efca2e2a5d2474f1a5a30f3e907f6dc6f72b4d0258b5f54c03f34a5
+      json:
+        checksum: 2-2-10485760-b104a5cb5f3308b2e35dcc5aacdfe4fcd72a1ceaf2503135032dd217b452106727dac75fa46ad2100eea055fb5a02216ebbfbac4083f52dd67869579ae6f55c6
+        group_id: c1a2b3d4-0002-4e5f-8a9b-0c1d2e3f4a5b
+        entry_id: e0b1c2d3-0102-4a5b-8c9d-0e1f2a3b4c5d
+
+  # 13-14. a folder for permissions (Egnyte permissions live on folders): lookup, add_folder
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-folder
+      headers: *auth
+    response: *not_found
+  - request:
+      method: POST
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-folder
+      headers: *auth
+      json: {action: add_folder}
+    response:
+      status: 201
+      headers: *json
+      json: {path: /Shared/ocm-cassette-folder, folder_id: f0a1b2c3-0003-4d5e-8f9a-0b1c2d3e4f5a}
+
+  # 15-16. folder permissions: the user's email becomes a username through SCIM, then one
+  # v2/perms call sets the user and group levels (Egnyte sends no notification)
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v2/users
+      query: {filter: email eq "bob@example.com"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        startIndex: 1
+        totalResults: 1
+        itemsPerPage: 1
+        resources:
+          - id: 12824215
+            userName: bob
+            externalId: 3d4e5f6a-7b8c-4d9e-0f1a-2b3c4d5e6f7a
+            email: bob@example.com
+            name: {formatted: Bob Kelly, givenName: Bob, familyName: Kelly}
+            active: true
+            locked: false
+            authType: egnyte
+            userType: power
+  - request:
+      method: POST
+      url: https://acme.egnyte.com/pubapi/v2/perms/Shared/ocm-cassette-folder
+      headers: *auth
+      json:
+        userPerms: {bob: Viewer}
+        groupPerms: {Finance: Editor}
+    response:
+      status: 204
+
+  # 17. versions of notes.txt (the current entry is listed too and left out)
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/ids/file/9d8c7b6a-0001-4f5e-8d7c-6b5a4f3e2d1c
+      query: {list_content: "true"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        <<: *notes
+        versions:
+          - is_folder: false
+            size: 61
+            checksum: f950e956e9d89d10b66ffbb9ccadd2eb2c4df8a39b46a57062b78b688cc341c5cb6ee59776ce41400ce09136053d64e7cedd7f48a44120e28f511daee187a96a
+            last_modified: Tue, 11 Apr 2023 09:30:00 GMT
+            uploaded_by: megan
+            entry_id: e0b1c2d3-0001-4a5b-8c9d-0e1f2a3b4c5d
+            uploaded: 1681205400000
+
+  # 18-20. file-system events after the stored id: two uploads (each read back by path) and
+  # a deleted file
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/events
+      query: {id: "4501", type: file_system, count: "100", folder: /Shared}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        count: 3
+        oldest_id: 1200
+        latest_id: 4504
+        events:
+          - id: 4502
+            timestamp: "2024-01-02T03:04:06.000+0000"
+            actor: 12824210
+            type: file_system
+            action: create
+            object_detail: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-small.txt
+            data:
+              target_path: /Shared/ocm-cassette-small.txt
+              target_id: e0b1c2d3-0101-4a5b-8c9d-0e1f2a3b4c5d
+              target_group_id: c1a2b3d4-0001-4e5f-8a9b-0c1d2e3f4a5b
+              is_folder: false
+          - id: 4503
+            timestamp: "2024-01-02T03:04:09.000+0000"
+            actor: 12824210
+            type: file_system
+            action: create
+            object_detail: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-large.bin
+            data:
+              target_path: /Shared/ocm-cassette-large.bin
+              target_id: e0b1c2d3-0102-4a5b-8c9d-0e1f2a3b4c5d
+              target_group_id: c1a2b3d4-0002-4e5f-8a9b-0c1d2e3f4a5b
+              is_folder: false
+          - id: 4504
+            timestamp: "2024-01-02T03:04:10.000+0000"
+            actor: 12824210
+            type: file_system
+            action: delete
+            data:
+              target_path: /Shared/old-draft.txt
+              target_group_id: c1a2b3d4-0099-4e5f-8a9b-0c1d2e3f4a5b
+              is_folder: false
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-small.txt
+      headers: *auth
+    response: {status: 200, headers: *json, json: *small}
+  - request:
+      method: GET
+      url: https://acme.egnyte.com/pubapi/v1/fs/Shared/ocm-cassette-large.bin
+      headers: *auth
+    response: {status: 200, headers: *json, json: *large}
+
+  # 21-24. clean up: delete both uploads by group id; the folder id is not a file (404), so
+  # the folder is deleted by folder id
+  - request:
+      method: DELETE
+      url: https://acme.egnyte.com/pubapi/v1/fs/ids/file/c1a2b3d4-0001-4e5f-8a9b-0c1d2e3f4a5b
+      headers: *auth
+    response: *ok_empty
+  - request:
+      method: DELETE
+      url: https://acme.egnyte.com/pubapi/v1/fs/ids/file/c1a2b3d4-0002-4e5f-8a9b-0c1d2e3f4a5b
+      headers: *auth
+    response: *ok_empty
+  - request:
+      method: DELETE
+      url: https://acme.egnyte.com/pubapi/v1/fs/ids/file/f0a1b2c3-0003-4d5e-8f9a-0b1c2d3e4f5a
+      headers: *auth
+    response: *not_found
+  - request:
+      method: DELETE
+      url: https://acme.egnyte.com/pubapi/v1/fs/ids/folder/f0a1b2c3-0003-4d5e-8f9a-0b1c2d3e4f5a
+      headers: *auth
+    response: *ok_empty

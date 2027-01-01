@@ -1,0 +1,542 @@
+# Hand-authored cassette modeled on documented Citrix ShareFile REST API v3 responses
+# (oauth/token, Items, Children, Download, Upload2, Folder, AccessControls, Groups, Versions).
+# Replayed by tests/test_connector_cassettes_phase2.py::test_sharefile_cassette_replay.
+# Tokens and storage-zone URL credentials (uploadid, dt, h) are REDACTED_* placeholders.
+scenario: >-
+  ShareFile (acme.sharefile.com, My Files & Folders): OAuth code exchange on the account's
+  control plane, $top/$skip enumerate, read through the storage-zone redirect (no token),
+  Upload2 with Method=Standard and with Method=Streamed (two chunks), a folder with
+  AccessControls/BulkSet for a user and a group (checked by reading the access controls
+  back), versions, and deleting the uploads and the folder. ShareFile has no change feed.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+  share_with: bob@example.com
+  share_domain: example.com
+  subdomain: acme
+  apicp: sf-api.com
+  appcp: sharefile.com
+  share_group: Finance
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; charset=utf-8
+  page1: &page1
+    $top: "2"
+    $skip: "0"
+    $select: Id,Name,FileName,FileSizeBytes,Hash,CreationDate,ClientCreatedDate,ClientModifiedDate,ProgenyEditDate,StreamID,FileCount
+  page2: &page2
+    $top: "2"
+    $skip: "2"
+    $select: Id,Name,FileName,FileSizeBytes,Hash,CreationDate,ClientCreatedDate,ClientModifiedDate,ProgenyEditDate,StreamID,FileCount
+  page3: &page3
+    $top: "2"
+    $skip: "4"
+    $select: Id,Name,FileName,FileSizeBytes,Hash,CreationDate,ClientCreatedDate,ClientModifiedDate,ProgenyEditDate,StreamID,FileCount
+  projects: &projects
+    odata.type: ShareFile.Api.Models.Folder
+    Id: fo5f3a2c-8d1e-4b7a-9c6d-0e1f2a3b4c5d
+    Name: Projects
+    FileName: Projects
+    FileSizeBytes: 20480
+    CreationDate: "2023-01-10T09:00:00Z"
+    ProgenyEditDate: "2023-03-14T16:20:00.1234567Z"
+    FileCount: 1
+  notes: &notes
+    odata.type: ShareFile.Api.Models.File
+    Id: fi6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d
+    Name: notes.txt
+    FileName: notes.txt
+    FileSizeBytes: 78
+    Hash: B0B9AD8BC8A3F34F1923277B3A83297A
+    CreationDate: "2023-05-20T13:02:45Z"
+    ClientCreatedDate: "2023-03-01T08:15:00Z"
+    ClientModifiedDate: "2023-05-20T13:02:44Z"
+    StreamID: st1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+  budget: &budget
+    odata.type: ShareFile.Api.Models.File
+    Id: fi7b8c9d0e-1f2a-4b3c-8d4e-5f6a7b8c9d0e
+    Name: budget.xlsx
+    FileName: budget.xlsx
+    FileSizeBytes: 8192
+    Hash: 3C2B1A0F9E8D7C6B5A4F3E2D1C0B9A8F
+    CreationDate: "2023-02-01T10:00:00Z"
+    ClientCreatedDate: "2023-02-01T10:00:00Z"
+    ClientModifiedDate: "2023-02-01T10:00:00Z"
+    StreamID: st2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e
+  plan: &plan
+    odata.type: ShareFile.Api.Models.File
+    Id: fi8c9d0e1f-2a3b-4c4d-8e5f-6a7b8c9d0e1f
+    Name: plan.pdf
+    FileName: plan.pdf
+    FileSizeBytes: 20480
+    Hash: 4D3C2B1A0F9E8D7C6B5A4F3E2D1C0B9A
+    CreationDate: "2023-03-14T16:20:00Z"
+    ClientCreatedDate: "2023-03-14T16:20:00Z"
+    ClientModifiedDate: "2023-03-14T16:20:00Z"
+    StreamID: st3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f
+  small: &small
+    odata.type: ShareFile.Api.Models.File
+    Id: fi0a1b2c3d-0001-4e5f-8a9b-0c1d2e3f4a5b
+    Name: ocm-cassette-small.txt
+    FileName: ocm-cassette-small.txt
+    FileSizeBytes: 33
+    Hash: 943C49C223F20EC1051474A2520AC848
+    CreationDate: "2024-01-02T03:04:06Z"
+    ClientCreatedDate: "2023-05-06T07:08:09Z"
+    ClientModifiedDate: "2023-06-07T08:09:10Z"
+    StreamID: st0a1b2c3d-0001-4e5f-8a9b-0c1d2e3f4a5b
+  large: &large
+    odata.type: ShareFile.Api.Models.File
+    Id: fi0a1b2c3d-0002-4e5f-8a9b-0c1d2e3f4a5b
+    Name: ocm-cassette-large.bin
+    FileName: ocm-cassette-large.bin
+    FileSizeBytes: 1253376
+    Hash: 5F67601101F83FA6EE7E0FCC4B2C71BA
+    CreationDate: "2024-01-02T03:04:08Z"
+    ClientCreatedDate: "2023-07-08T09:10:11Z"
+    ClientModifiedDate: "2023-07-08T09:10:11Z"
+    StreamID: st0a1b2c3d-0002-4e5f-8a9b-0c1d2e3f4a5b
+  folder: &folder
+    odata.type: ShareFile.Api.Models.Folder
+    odata.metadata: https://acme.sf-api.com/sf/v3/$metadata#Items/ShareFile.Api.Models.Folder/@Element
+    Id: fo0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a5b
+    Name: ocm-cassette-folder
+    FileName: ocm-cassette-folder
+    FileSizeBytes: 0
+    CreationDate: "2024-01-02T03:04:10Z"
+    ProgenyEditDate: "2024-01-02T03:04:10Z"
+    FileCount: 0
+    url: https://acme.sf-api.com/sf/v3/Items(fo0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a5b)
+  children_meta: &children_meta https://acme.sf-api.com/sf/v3/$metadata#Items
+  deleted: &deleted
+    status: 204
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange on acme.sharefile.com; the reply names the API
+  # control plane (acme.sf-api.com)
+  - request:
+      method: POST
+      url: https://acme.sharefile.com/oauth/token
+      form:
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json:
+        access_token: REDACTED_ACCESS_TOKEN
+        refresh_token: REDACTED_REFRESH_TOKEN
+        token_type: bearer
+        expires_in: 28800
+        appcp: sharefile.com
+        apicp: sf-api.com
+        subdomain: acme
+
+  # 2-4. enumerate My Files & Folders ($top=2), then Projects
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page1
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 3, value: [*projects, *notes]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page2
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 3, value: [*budget]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(fo5f3a2c-8d1e-4b7a-9c6d-0e1f2a3b4c5d)/Children
+      query: *page1
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 1, value: [*plan]}
+
+  # 5-6. read notes.txt: Download redirects to the storage zone, fetched without a token
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(fi6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d)/Download
+      query: {redirect: "true"}
+      headers: *auth
+    response:
+      status: 302
+      headers:
+        Location: https://storage-ec2-12.sharefile.com/download.ashx?dt=REDACTED_DOWNLOAD_TOKEN&h=REDACTED_SIGNATURE
+  - request:
+      method: GET
+      url: https://storage-ec2-12.sharefile.com/download.ashx
+      query: {dt: REDACTED_DOWNLOAD_TOKEN, h: REDACTED_SIGNATURE}
+    response:
+      status: 200
+      headers: {Content-Type: application/octet-stream}
+      text: |
+        Quarterly planning notes
+        - migrate shared drives first
+        - keep version history
+
+  # 7-10. small upload: the parent listing (name free), Upload2 with Method=Standard, then the
+  # bytes to the pre-authenticated ChunkUri with fmt=json
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page1
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 3, value: [*projects, *notes]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page2
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 3, value: [*budget]}
+  - request:
+      method: POST
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Upload2
+      headers: *auth
+      json:
+        Method: Standard
+        Raw: true
+        FileName: ocm-cassette-small.txt
+        Overwrite: false
+        Unzip: false
+        Notify: false
+        Tool: open-cloud-migration
+        FileLength: 33
+        ClientCreatedDate: "2023-05-06T07:08:09.000Z"
+        ClientModifiedDate: "2023-06-07T08:09:10.000Z"
+    response:
+      status: 200
+      headers: *json
+      json:
+        odata.metadata: https://acme.sf-api.com/sf/v3/$metadata#UploadSpecification/ShareFile.Api.Models.UploadSpecification@Element
+        odata.type: ShareFile.Api.Models.UploadSpecification
+        Method: Standard
+        PrepareUri: null
+        ChunkUri: https://storage-ec2-12.sharefile.com/upload-standard.aspx?uploadid=REDACTED_UPLOAD_ID&batchid=bt1a2b3c4d&batchlast=true
+        ProgressUri: https://acme.sf-api.com/sf/v3/UploadProgress
+        IsResume: false
+        ResumeIndex: 0
+        ResumeOffset: 0
+        ResumeFileHash: ""
+        MaxNumberOfThreads: 4
+  - request:
+      method: POST
+      url: https://storage-ec2-12.sharefile.com/upload-standard.aspx
+      query: {uploadid: REDACTED_UPLOAD_ID, batchid: bt1a2b3c4d, batchlast: "true", fmt: json}
+      headers: {Content-Type: application/octet-stream}
+      body_size: 33
+      body_sha256: 20b47e7c4f0e1e64f509dabfe6cba5a6bd9f220970fd45159c3982bc21ea1ee4
+    response:
+      status: 200
+      headers: *json
+      json:
+        error: false
+        value:
+          - uploadid: REDACTED_UPLOAD_ID
+            parentid: home
+            id: fi0a1b2c3d-0001-4e5f-8a9b-0c1d2e3f4a5b
+            filename: ocm-cassette-small.txt
+            displayname: ocm-cassette-small.txt
+            size: 33
+            md5: 943c49c223f20ec1051474a2520ac848
+            streamid: st0a1b2c3d-0001-4e5f-8a9b-0c1d2e3f4a5b
+
+  # 11-16. streamed upload: the parent listing (three pages now), Upload2 with
+  # Method=Streamed, a 1 MiB chunk, and the last chunk with finish=true and the file MD5
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page1
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 4, value: [*projects, *notes]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page2
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 4, value: [*budget, *small]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page3
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 4, value: []}
+  - request:
+      method: POST
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Upload2
+      headers: *auth
+      json:
+        Method: Streamed
+        Raw: true
+        FileName: ocm-cassette-large.bin
+        Overwrite: false
+        Unzip: false
+        Notify: false
+        Tool: open-cloud-migration
+        FileLength: 1253376
+        ClientCreatedDate: "2023-07-08T09:10:11.000Z"
+        ClientModifiedDate: "2023-07-08T09:10:11.000Z"
+    response:
+      status: 200
+      headers: *json
+      json:
+        odata.type: ShareFile.Api.Models.UploadSpecification
+        Method: Streamed
+        ChunkUri: https://storage-ec2-12.sharefile.com/upload-streaming-2.aspx?uploadid=REDACTED_UPLOAD_ID&batchid=bt5e6f7a8b&batchlast=true
+        IsResume: false
+        ResumeIndex: 0
+        ResumeOffset: 0
+        ResumeFileHash: ""
+        MaxNumberOfThreads: 4
+  - request:
+      method: POST
+      url: https://storage-ec2-12.sharefile.com/upload-streaming-2.aspx
+      query:
+        uploadid: REDACTED_UPLOAD_ID
+        batchid: bt5e6f7a8b
+        batchlast: "true"
+        index: "0"
+        byteOffset: "0"
+        hash: 8f293a2f6c19b345152f7a49bb4c643c
+      headers: {Content-Type: application/octet-stream}
+      body_size: 1048576
+      body_sha256: 631b84027d6b9e52b539c4e8373622d23032dfadc64d60af87339c9037e4f769
+    response:
+      status: 200
+      headers: {Content-Type: text/plain}
+      text: OK
+  - request:
+      method: POST
+      url: https://storage-ec2-12.sharefile.com/upload-streaming-2.aspx
+      query:
+        uploadid: REDACTED_UPLOAD_ID
+        batchid: bt5e6f7a8b
+        batchlast: "true"
+        index: "1"
+        byteOffset: "1048576"
+        hash: 014d9cec03c22d9bc7f5cd4596790382
+        finish: "true"
+        filehash: 5f67601101f83fa6ee7e0fcc4b2c71ba
+        fmt: json
+      headers: {Content-Type: application/octet-stream}
+      body_size: 204800
+      body_sha256: 5327e59fb7a34f261a98426e59829e0bc47f05604f96d4c936ceec48fafdf320
+    response:
+      status: 200
+      headers: *json
+      json:
+        error: false
+        value:
+          - uploadid: REDACTED_UPLOAD_ID
+            parentid: home
+            id: fi0a1b2c3d-0002-4e5f-8a9b-0c1d2e3f4a5b
+            filename: ocm-cassette-large.bin
+            displayname: ocm-cassette-large.bin
+            size: 1253376
+            md5: 5f67601101f83fa6ee7e0fcc4b2c71ba
+            streamid: st0a1b2c3d-0002-4e5f-8a9b-0c1d2e3f4a5b
+
+  # 17-20. a folder for permissions (ShareFile permissions live on folders): the parent
+  # listing, then Items(home)/Folder
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page1
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 5, value: [*projects, *notes]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page2
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 5, value: [*budget, *small]}
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Children
+      query: *page3
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {odata.metadata: *children_meta, odata.count: 5, value: [*large]}
+  - request:
+      method: POST
+      url: https://acme.sf-api.com/sf/v3/Items(home)/Folder
+      query: {overwrite: "false", passthrough: "false"}
+      headers: *auth
+      json: {Name: ocm-cassette-folder}
+    response:
+      status: 200
+      headers: *json
+      json: *folder
+
+  # 21-24. folder permissions: read the folder, resolve the group by name, one BulkSet for
+  # the user (by email) and the group (by id), then read the access controls back
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(fo0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a5b)
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: *folder
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Groups
+      query: {$select: "Id,Name"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        odata.metadata: https://acme.sf-api.com/sf/v3/$metadata#Groups
+        odata.count: 2
+        value:
+          - {Id: g1a2b3c4-d5e6-f708-1928-3a4b5c6d7e8f, Name: Engineering}
+          - {Id: g9f8e7d6-c5b4-a392-8171-605f4e3d2c1b, Name: Finance}
+  - request:
+      method: POST
+      url: https://acme.sf-api.com/sf/v3/Items(fo0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a5b)/AccessControls/BulkSet
+      headers: *auth
+      json:
+        NotifyUser: false
+        NotifyMessage: ""
+        AccessControlParams:
+          - AccessControl:
+              Principal: {Email: bob@example.com}
+              CanView: true
+              CanDownload: false
+              CanUpload: false
+              CanDelete: false
+              CanManagePermissions: false
+            NotifyUser: false
+            Recursive: false
+          - AccessControl:
+              Principal: {Id: g9f8e7d6-c5b4-a392-8171-605f4e3d2c1b}
+              CanView: true
+              CanDownload: true
+              CanUpload: true
+              CanDelete: true
+              CanManagePermissions: false
+            NotifyUser: false
+            Recursive: false
+    response:
+      status: 204
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(fo0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a5b)/AccessControls
+      query: {$expand: Principal}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        odata.metadata: https://acme.sf-api.com/sf/v3/$metadata#AccessControls
+        odata.count: 3
+        value:
+          - Principal:
+              odata.type: ShareFile.Api.Models.User
+              Id: a1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6
+              Email: adele@example.com
+              Name: Adele Vance
+            IsOwner: true
+            CanView: true
+            CanDownload: true
+            CanUpload: true
+            CanDelete: true
+            CanManagePermissions: true
+          - Principal:
+              odata.type: ShareFile.Api.Models.User
+              Id: u2a3b4c5-6d7e-8f90-a1b2-c3d4e5f6a7b8
+              Email: bob@example.com
+              Name: Bob Kelly
+            IsOwner: false
+            CanView: true
+            CanDownload: false
+            CanUpload: false
+            CanDelete: false
+            CanManagePermissions: false
+          - Principal:
+              odata.type: ShareFile.Api.Models.Group
+              Id: g9f8e7d6-c5b4-a392-8171-605f4e3d2c1b
+              Name: Finance
+            IsOwner: false
+            CanView: true
+            CanDownload: true
+            CanUpload: true
+            CanDelete: true
+            CanManagePermissions: false
+
+  # 25. versions of notes.txt (the current item is listed too and left out)
+  - request:
+      method: GET
+      url: https://acme.sf-api.com/sf/v3/Items(fi6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d)/Versions
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        odata.metadata: https://acme.sf-api.com/sf/v3/$metadata#Items
+        odata.count: 2
+        value:
+          - *notes
+          - odata.type: ShareFile.Api.Models.File
+            Id: fi9c8b7a6d-0001-4e5f-8a9b-0c1d2e3f4a5b
+            Name: notes.txt
+            FileName: notes.txt
+            FileSizeBytes: 61
+            Hash: 2F2A8CB3C4DD8AB9A4A8C1BF0D8B3E51
+            CreationDate: "2023-04-11T09:30:01Z"
+            ClientModifiedDate: "2023-04-11T09:30:00Z"
+
+  # 26-28. clean up: delete both uploads (every version) and the folder into the recycle bin
+  - request:
+      method: DELETE
+      url: https://acme.sf-api.com/sf/v3/Items(fi0a1b2c3d-0001-4e5f-8a9b-0c1d2e3f4a5b)
+      query: {singleversion: "false", forceSync: "false"}
+      headers: *auth
+    response: *deleted
+  - request:
+      method: DELETE
+      url: https://acme.sf-api.com/sf/v3/Items(fi0a1b2c3d-0002-4e5f-8a9b-0c1d2e3f4a5b)
+      query: {singleversion: "false", forceSync: "false"}
+      headers: *auth
+    response: *deleted
+  - request:
+      method: DELETE
+      url: https://acme.sf-api.com/sf/v3/Items(fo0a1b2c3d-0003-4e5f-8a9b-0c1d2e3f4a5b)
+      query: {singleversion: "false", forceSync: "false"}
+      headers: *auth
+    response: *deleted

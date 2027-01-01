@@ -1,0 +1,272 @@
+# Hand-authored cassette modeled on documented Google OAuth 2.0, Gmail API v1, Calendar API
+# v3 and People API v1 responses. Replayed by
+# tests/test_mail_chat_cassettes.py::test_gmail_cassette_replay.
+scenario: >-
+  Gmail mailbox: OAuth code exchange, labels, a two-page message listing with metadata,
+  primary-calendar events and contacts, raw message read, event and contact read, then as a
+  destination: a new label, a multipart messages.import with internalDateSource=dateHeader
+  (parent label, a category label, UNREAD), events.import, people.createContact, and a delete.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; charset=UTF-8
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange
+  - request:
+      method: POST
+      url: https://oauth2.googleapis.com/token
+      form:
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json:
+        access_token: REDACTED_ACCESS_TOKEN
+        expires_in: 3599
+        refresh_token: REDACTED_REFRESH_TOKEN
+        scope: https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/contacts
+        token_type: Bearer
+
+  # 2. users.labels.list
+  - request:
+      method: GET
+      url: https://gmail.googleapis.com/gmail/v1/users/me/labels
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        labels:
+          - {id: INBOX, name: INBOX, type: system}
+          - {id: UNREAD, name: UNREAD, type: system}
+          - {id: SENT, name: SENT, type: system}
+          - {id: Label_1, name: Work/Clients, type: user, messageListVisibility: show, labelListVisibility: labelShow}
+
+  # 3-6. users.messages.list (two pages) and users.messages.get?format=metadata
+  - request:
+      method: GET
+      url: https://gmail.googleapis.com/gmail/v1/users/me/messages
+      query: {maxResults: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        messages:
+          - {id: 18c1a, threadId: 18c1a}
+          - {id: 18c1b, threadId: 18c1a}
+        nextPageToken: "08912345"
+        resultSizeEstimate: 3
+  - request:
+      method: GET
+      url: https://gmail.googleapis.com/gmail/v1/users/me/messages/18c1a
+      query: {format: metadata}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: 18c1a
+        threadId: 18c1a
+        labelIds: [INBOX, UNREAD, Label_1]
+        snippet: ""
+        sizeEstimate: 145
+        internalDate: "1735722000000"
+        payload:
+          mimeType: text/plain
+          headers:
+            - {name: Message-ID, value: "<m1@example.com>"}
+            - {name: From, value: "Ann <ann@example.com>"}
+            - {name: To, value: bob@example.com}
+            - {name: Date, value: "Wed, 01 Jan 2025 09:00:00 +0000"}
+            - {name: Subject, value: Hi}
+  - request:
+      method: GET
+      url: https://gmail.googleapis.com/gmail/v1/users/me/messages/18c1b
+      query: {format: metadata}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: 18c1b
+        threadId: 18c1a
+        labelIds: [SENT]
+        sizeEstimate: 98
+        internalDate: "1735725600000"
+        payload:
+          mimeType: text/plain
+          headers:
+            - {name: Message-ID, value: "<m2@example.com>"}
+            - {name: From, value: ann@example.com}
+            - {name: To, value: "Bob <bob@example.com>, cy@example.com"}
+            - {name: Cc, value: dee@example.com}
+            - {name: Date, value: "Wed, 01 Jan 2025 10:00:00 +0000"}
+  - request:
+      method: GET
+      url: https://gmail.googleapis.com/gmail/v1/users/me/messages
+      query: {maxResults: "2", pageToken: "08912345"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {resultSizeEstimate: 0}
+
+  # 7. calendar events.list on the primary calendar
+  - request:
+      method: GET
+      url: https://www.googleapis.com/calendar/v3/calendars/primary/events
+      query: {maxResults: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        kind: calendar#events
+        items:
+          - id: ev1
+            status: confirmed
+            iCalUID: ev1@google.com
+            created: "2024-12-20T10:00:00.000Z"
+            updated: "2024-12-21T10:00:00.000Z"
+          - id: ev2
+            status: cancelled
+            iCalUID: ev2@google.com
+
+  # 8. people.connections.list
+  - request:
+      method: GET
+      url: https://people.googleapis.com/v1/people/me/connections
+      query: {personFields: "names,emailAddresses,phoneNumbers,organizations", pageSize: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        connections:
+          - resourceName: people/c1
+            etag: "%EgUBAi43PRoEAQIFByIMa3J2"
+        totalPeople: 1
+
+  # 9. users.messages.get?format=raw
+  - request:
+      method: GET
+      url: https://gmail.googleapis.com/gmail/v1/users/me/messages/18c1a
+      query: {format: raw}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: 18c1a
+        raw: TWVzc2FnZS1JRDogPG0xQGV4YW1wbGUuY29tPg0KRnJvbTogQW5uIDxhbm5AZXhhbXBsZS5jb20-DQpUbzogYm9iQGV4YW1wbGUuY29tDQpEYXRlOiBXZWQsIDAxIEphbiAyMDI1IDA5OjAwOjAwICswMDAwDQpTdWJqZWN0OiBIaQ0KDQpIZWxsbyBCb2INCg
+
+  # 10-11. events.get and people.get
+  - request:
+      method: GET
+      url: https://www.googleapis.com/calendar/v3/calendars/primary/events/ev1
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: ev1
+        iCalUID: ev1@google.com
+        summary: Standup
+        location: Room 1
+        description: Daily
+        start: {dateTime: "2025-01-06T09:00:00Z", timeZone: UTC}
+        end: {dateTime: "2025-01-06T09:15:00Z", timeZone: UTC}
+        organizer: {email: ann@example.com}
+        attendees:
+          - {email: bob@example.com, responseStatus: accepted}
+  - request:
+      method: GET
+      url: https://people.googleapis.com/v1/people/c1
+      query: {personFields: "names,emailAddresses,phoneNumbers,organizations"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        resourceName: people/c1
+        names: [{displayName: Bob B, givenName: Bob, familyName: B}]
+        emailAddresses: [{value: bob@example.com}]
+        phoneNumbers: [{value: "+1 555 0100"}]
+        organizations: [{name: Example, title: Eng}]
+
+  # 12. destination: users.labels.create for the new folder /Projects
+  - request:
+      method: POST
+      url: https://gmail.googleapis.com/gmail/v1/users/me/labels
+      headers: *auth
+      json: {name: Projects, labelListVisibility: labelShow, messageListVisibility: show}
+    response:
+      status: 200
+      headers: *json
+      json: {id: Label_2, name: Projects, type: user}
+
+  # 13. users.messages.import, multipart, keeping the Date header as the internal date
+  - request:
+      method: POST
+      url: https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/import
+      query: {uploadType: multipart, internalDateSource: dateHeader, neverMarkSpam: "true"}
+      headers: *auth
+      multipart:
+        metadata: {labelIds: [Label_2, Label_1, UNREAD]}
+        media_type: message/rfc822
+        media_size: 145
+        media_sha256: 4dfc26687922e415fea2f5aef5073761f0d7722f12f3585c58f2ea4c1bfd461c
+    response:
+      status: 200
+      headers: *json
+      json: {id: 19d2c, threadId: 19d2c, labelIds: [Label_2, Label_1, UNREAD]}
+
+  # 14. events.import keeps the iCalUID
+  - request:
+      method: POST
+      url: https://www.googleapis.com/calendar/v3/calendars/primary/events/import
+      headers: *auth
+      json:
+        iCalUID: ev1@google.com
+        summary: Standup
+        start: {dateTime: "2025-01-06T09:00:00Z", timeZone: UTC}
+        end: {dateTime: "2025-01-06T09:15:00Z", timeZone: UTC}
+        location: Room 1
+        description: Daily
+        attendees: [{email: bob@example.com}]
+        organizer: {email: ann@example.com}
+    response:
+      status: 200
+      headers: *json
+      json: {id: imp77, iCalUID: ev1@google.com, status: confirmed}
+
+  # 15. people.createContact
+  - request:
+      method: POST
+      url: https://people.googleapis.com/v1/people:createContact
+      headers: *auth
+      json:
+        names: [{givenName: Bob, familyName: B}]
+        emailAddresses: [{value: bob@example.com}]
+        phoneNumbers: [{value: "+1 555 0100"}]
+        organizations: [{name: Example, title: Eng}]
+    response:
+      status: 200
+      headers: *json
+      json: {resourceName: people/c99, etag: "%EgUBAi43PRoEAQIFByIM"}
+
+  # 16. rollback of the imported message: users.messages.delete
+  - request:
+      method: DELETE
+      url: https://gmail.googleapis.com/gmail/v1/users/me/messages/19d2c
+      headers: *auth
+    response:
+      status: 204

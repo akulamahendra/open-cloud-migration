@@ -1,0 +1,188 @@
+# Open Cloud Migration, single-tenant install (Req 27.1). From this directory:
+#   docker compose up -d
+# Scale workers independently of the API (Req 27.9):
+#   docker compose up -d --scale worker=4
+#
+# Start order: bootstrap generates missing secrets into the `secrets` volume and exits
+# (a no-op when they exist); postgres and redis read their passwords from that volume;
+# api runs `python -m ocm.migrate` (alembic upgrade head under a PostgreSQL advisory lock)
+# and only then starts uvicorn, and its healthcheck is /readyz; worker and beat start
+# once the api is ready, so they never run against an old schema.
+
+name: ocm
+
+x-ocm-image: &ocm-image
+  image: ${OCM_IMAGE:-ocm-backend:0.1.0}
+  build:
+    context: ../../backend
+    additional_contexts:
+      sdk: ../../sdk  # ocm-connector-sdk, a backend dependency
+
+x-ocm-app: &ocm-app
+  <<: *ocm-image
+  restart: unless-stopped
+  environment: &ocm-env
+    OCM_DATABASE_URL: postgresql+psycopg://ocm@postgres:5432/ocm
+    OCM_REDIS_URL: redis://redis:6379/0
+    OCM_MSP_ENABLED: ${OCM_MSP_ENABLED:-false}
+    OCM_RUNBOOKS_DIR: /app/runbooks
+    OCM_PLUGINS_REGISTRY_URL: ${OCM_PLUGINS_REGISTRY_URL:-}
+    OCM_PLUGINS_REGISTRY_PUBLIC_KEY: ${OCM_PLUGINS_REGISTRY_PUBLIC_KEY:-}
+    OCM_SECRETS_DIR: /var/lib/ocm/secrets
+  volumes:
+    - plugins:/var/lib/ocm/plugins
+    - ../../runbooks/builtin:/app/runbooks:ro
+    - secrets:/var/lib/ocm/secrets:ro
+
+services:
+  frontend:
+    image: ${OCM_FRONTEND_IMAGE:-ocm-frontend:0.1.0}
+    build: ../../frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OCM_WEB_PORT:-8080}:8080"
+
+  bootstrap:
+    <<: *ocm-image
+    command: ["python", "-m", "ocm.bootstrap"]
+    restart: "no"
+    environment:
+      OCM_BOOTSTRAP_BACKEND: file
+      OCM_SECRETS_DIR: /var/lib/ocm/secrets
+    volumes:
+      - secrets:/var/lib/ocm/secrets
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_USER: ocm
+      POSTGRES_DB: ocm
+      POSTGRES_PASSWORD_FILE: /run/secrets/ocm/postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - secrets:/run/secrets/ocm:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ocm -d ocm"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    # The password goes into a private config file, not the command line.
+    command:
+      - sh
+      - -c
+      - >-
+        umask 077 &&
+        rm -f /tmp/redis.conf &&
+        printf 'requirepass %s\nappendonly yes\ndir /data\n'
+        "$$(cat /run/secrets/ocm/redis_password)" > /tmp/redis.conf &&
+        chown redis:redis /tmp/redis.conf &&
+        exec docker-entrypoint.sh redis-server /tmp/redis.conf
+    volumes:
+      - redisdata:/data
+      - secrets:/run/secrets/ocm:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - REDISCLI_AUTH="$$(cat /run/secrets/ocm/redis_password)" redis-cli ping | grep -q PONG
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *ocm-app
+    command:
+      - sh
+      - -c
+      - >-
+        python -m ocm.migrate --wait 120 &&
+        exec uvicorn ocm.main:app --host 0.0.0.0 --port 8000 --proxy-headers
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Loopback only: remote clients go through the frontend's nginx (or your TLS proxy),
+    # which proxies /api and /auth. Set OCM_HTTP_BIND=0.0.0.0 only behind TLS.
+    ports:
+      - "${OCM_HTTP_BIND:-127.0.0.1}:${OCM_HTTP_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  # No container_name and no published ports, so `--scale worker=N` works.
+  worker:
+    <<: *ocm-app
+    command:
+      - sh
+      - -c
+      - exec celery -A ocm.celery_app:celery_app worker --loglevel=INFO --concurrency=$${OCM_WORKER_CONCURRENCY:-4}
+    environment:
+      <<: *ocm-env
+      OCM_WORKER_CONCURRENCY: ${OCM_WORKER_CONCURRENCY:-4}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Exactly one beat: it owns the schedule (backups, delta passes). It also runs the
+  # backups themselves (an embedded worker on the ocm.backup queue, concurrency 1), so
+  # only this container mounts the backups volume (Req 14.4, 27.7). Restore with
+  #   docker compose stop api worker
+  #   docker compose exec beat python -m ocm.backup restore <id> --yes
+  #   docker compose start api worker
+  beat:
+    <<: *ocm-app
+    command:
+      - celery
+      - -A
+      - ocm.celery_app:celery_app
+      - worker
+      - --beat
+      - --queues=ocm.backup
+      - --concurrency=1
+      - --hostname=beat@%h
+      - --loglevel=INFO
+      - --schedule=/tmp/celerybeat-schedule
+    environment:
+      <<: *ocm-env
+      OCM_BACKUP_DIR: /var/lib/ocm/backups
+      OCM_BACKUP_SCHEDULE: ${OCM_BACKUP_SCHEDULE:-0 3 * * *}
+      OCM_BACKUP_RETAIN: ${OCM_BACKUP_RETAIN:-7}
+    volumes:
+      - secrets:/var/lib/ocm/secrets:ro
+      - ../../runbooks/builtin:/app/runbooks:ro
+      - backups:/var/lib/ocm/backups
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  plugins:
+  secrets:
+  pgdata:
+  redisdata:
+  # Encrypted with a key derived from the KEK in `secrets`; keep a copy of the KEK
+  # elsewhere, because backups cannot be restored without it.
+  backups:

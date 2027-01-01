@@ -1,0 +1,17 @@
+# Supply both external failover URLs and a pre-provisioned secrets.name at install.
+highAvailability: true
+postgresql: {enabled: false}
+redis: {enabled: false}
+api:
+  replicas: 3
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {memory: 2Gi}
+worker:
+  replicas: 2
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {memory: 4Gi}
+pools: {files: 3, mail: 2, chat: 2, database: 2}
+
+frontend: {enabled: true}

@@ -1,0 +1,160 @@
+# Celery workers; `worker.replicas` scales them independently of the API (Req 27.9).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ocm.fullname" . }}-worker
+  labels:
+    {{- include "ocm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      {{- include "ocm.selectorLabels" (dict "ctx" $ "component" "worker") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ocm.selectorLabels" (dict "ctx" $ "component" "worker") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      # Acks are late, so a terminated worker's task is redelivered; give running
+      # chunks time to finish first.
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "ocm.podScheduling" . | nindent 6 }}
+      # Wait until the API's migration init container has brought the schema to head;
+      # --check exits 1 while it is behind and the kubelet retries the init container.
+      initContainers:
+        - name: wait-for-schema
+          image: {{ include "ocm.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - python
+            - -m
+            - ocm.migrate
+            - --check
+            - --wait
+            - {{ .Values.api.migrationWaitSeconds | quote }}
+          env:
+            {{- include "ocm.appEnv" . | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "ocm.secretMount" . | nindent 12 }}
+      containers:
+        - name: worker
+          image: {{ include "ocm.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - celery
+            - -A
+            - ocm.celery_app:celery_app
+            - worker
+            - --loglevel=INFO
+            {{- if .Values.pools }}
+            - --queues=celery
+            {{- end }}
+            - {{ printf "--concurrency=%v" .Values.worker.concurrency | quote }}
+          env:
+            {{- include "ocm.appEnv" . | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "ocm.secretMount" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+      volumes:
+        {{- include "ocm.secretVolume" . | nindent 8 }}
+        - name: tmp
+          emptyDir: {}
+---
+# Exactly one beat; Recreate avoids two schedulers during a rollout.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ocm.fullname" . }}-beat
+  labels:
+    {{- include "ocm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: beat
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "ocm.selectorLabels" (dict "ctx" $ "component" "beat") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ocm.selectorLabels" (dict "ctx" $ "component" "beat") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "ocm.podScheduling" . | nindent 6 }}
+      # Wait until the API's migration init container has brought the schema to head;
+      # --check exits 1 while it is behind and the kubelet retries the init container.
+      initContainers:
+        - name: wait-for-schema
+          image: {{ include "ocm.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - python
+            - -m
+            - ocm.migrate
+            - --check
+            - --wait
+            - {{ .Values.api.migrationWaitSeconds | quote }}
+          env:
+            {{- include "ocm.appEnv" . | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "ocm.secretMount" . | nindent 12 }}
+      containers:
+        # Beat plus an embedded worker for the ocm.backup queue (concurrency 1), so only
+        # this pod needs the backups volume (ReadWriteOnce is enough).
+        - name: beat
+          image: {{ include "ocm.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - celery
+            - -A
+            - ocm.celery_app:celery_app
+            - worker
+            - --beat
+            - --queues=ocm.backup
+            - --concurrency=1
+            - --hostname=beat@%h
+            - --loglevel=INFO
+            - --schedule=/tmp/celerybeat-schedule
+          env:
+            {{- include "ocm.appEnv" . | nindent 12 }}
+            - name: OCM_BACKUP_ENABLED
+              value: {{ .Values.backup.enabled | quote }}
+            - name: OCM_BACKUP_DIR
+              value: /var/lib/ocm/backups
+            - name: OCM_BACKUP_SCHEDULE
+              value: {{ .Values.backup.schedule | quote }}
+            - name: OCM_BACKUP_RETAIN
+              value: {{ .Values.backup.retain | quote }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "ocm.secretMount" . | nindent 12 }}
+            - name: backups
+              mountPath: /var/lib/ocm/backups
+          resources:
+            {{- toYaml .Values.beat.resources | nindent 12 }}
+      volumes:
+        {{- include "ocm.secretVolume" . | nindent 8 }}
+        - name: tmp
+          emptyDir: {}
+        - name: backups
+          {{- if not .Values.backup.enabled }}
+          emptyDir: {}
+          {{- else }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.backup.existingClaim | default (printf "%s-backups" (include "ocm.fullname" .)) | quote }}
+          {{- end }}

@@ -1,0 +1,438 @@
+# Hand-authored cassette modeled on documented Microsoft identity platform (v2.0) and
+# Microsoft Graph v1.0 OneDrive for Business responses.
+# Replayed by tests/test_connector_cassettes.py::test_onedrive_cassette_replay.
+# Tokens and pre-authenticated URL credentials (tempauth) are REDACTED_* placeholders.
+scenario: >-
+  OneDrive for Business (/me/drive): OAuth code exchange, a two-page initial delta for the
+  cursor, paginated enumerate, read through the download redirect, simple upload with
+  fileSystemInfo, upload-session upload, invite and sharing link, versions, a delta round,
+  and deleting the two uploads.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+  share_with: bob@contoso.com
+  share_domain: contoso.com
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; odata.metadata=minimal; odata.streaming=true; IEEE754Compatible=false; charset=utf-8
+  root_ref: &root_ref
+    driveType: business
+    driveId: b!t18F8ybsHUq1z3LTz8xvZqP8zaSWjkFNhsME-Fepo75dTf9vQKfeRblBZjoSQrd7
+    id: 01BYE5RZ56Y2GOVW7725BZO354PWSELRRZ
+    path: "/drive/root:"
+  documents_ref: &documents_ref
+    driveType: business
+    driveId: b!t18F8ybsHUq1z3LTz8xvZqP8zaSWjkFNhsME-Fepo75dTf9vQKfeRblBZjoSQrd7
+    id: 01BYE5RZ4D5HQS2LYW7RFJ4G7WXQZ2HYMV
+    path: "/drive/root:/Documents"
+  created_by: &created_by
+    user: {email: adele@contoso.com, id: 4d8b2e1a-6c3f-4a7b-9e2d-1f0c5b8a7e36, displayName: Adele Vance}
+  root_item: &root_item
+    id: 01BYE5RZ56Y2GOVW7725BZO354PWSELRRZ
+    name: root
+    root: {}
+    folder: {childCount: 3}
+    parentReference:
+      driveType: business
+      driveId: b!t18F8ybsHUq1z3LTz8xvZqP8zaSWjkFNhsME-Fepo75dTf9vQKfeRblBZjoSQrd7
+  documents: &documents
+    id: 01BYE5RZ4D5HQS2LYW7RFJ4G7WXQZ2HYMV
+    name: Documents
+    eTag: '"{2D0D3D47-952F-4AF3-9E1B-F6B786747C95},1"'
+    cTag: '"c:{2D0D3D47-952F-4AF3-9E1B-F6B786747C95},0"'
+    webUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/Documents/Documents
+    size: 20480
+    createdDateTime: "2023-01-10T09:00:00Z"
+    lastModifiedDateTime: "2023-03-14T16:20:00Z"
+    createdBy: *created_by
+    folder: {childCount: 1}
+    fileSystemInfo: {createdDateTime: "2023-01-10T09:00:00Z", lastModifiedDateTime: "2023-03-14T16:20:00Z"}
+    parentReference: *root_ref
+  photos: &photos
+    id: 01BYE5RZ2B6GJV3NQ4ZVEH6XLPU7O3QEXT
+    name: Photos
+    eTag: '"{5A8F1C2D-3B4E-4F6A-8D7C-9E0B1A2C3D4E},1"'
+    cTag: '"c:{5A8F1C2D-3B4E-4F6A-8D7C-9E0B1A2C3D4E},0"'
+    webUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/Documents/Photos
+    size: 0
+    createdDateTime: "2023-02-11T10:00:00Z"
+    lastModifiedDateTime: "2023-02-11T10:00:00Z"
+    createdBy: *created_by
+    folder: {childCount: 0}
+    fileSystemInfo: {createdDateTime: "2023-02-11T10:00:00Z", lastModifiedDateTime: "2023-02-11T10:00:00Z"}
+    parentReference: *root_ref
+  notes: &notes
+    id: 01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K
+    name: notes.txt
+    eTag: '"{6B3D9F1E-7C2A-4E5B-8F0D-1A2B3C4D5E6F},3"'
+    cTag: '"c:{6B3D9F1E-7C2A-4E5B-8F0D-1A2B3C4D5E6F},3"'
+    webUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/Documents/notes.txt
+    size: 78
+    createdDateTime: "2023-03-01T08:15:00Z"
+    lastModifiedDateTime: "2023-05-20T13:02:44Z"
+    createdBy: *created_by
+    file:
+      mimeType: text/plain
+      hashes: {quickXorHash: amIsW3Kx3PYZubgCUXBWDb3c6+o=}
+    fileSystemInfo: {createdDateTime: "2023-03-01T08:15:00Z", lastModifiedDateTime: "2023-05-20T13:02:44Z"}
+    parentReference: *root_ref
+  report: &report
+    id: 01BYE5RZ7N2M4CUAQ5GZBLQQ5KU5YPWG3F
+    name: Report.docx
+    eTag: '"{7C4E0A2F-8D3B-4F6C-9A1E-2B3C4D5E6F70},2"'
+    cTag: '"c:{7C4E0A2F-8D3B-4F6C-9A1E-2B3C4D5E6F70},2"'
+    webUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/Documents/Documents/Report.docx
+    size: 20480
+    createdDateTime: "2023-03-14T16:20:00Z"
+    lastModifiedDateTime: "2023-03-14T16:20:00Z"
+    createdBy: *created_by
+    file:
+      mimeType: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+      hashes: {quickXorHash: Ztq4Yb3kQ0m7c9rW2sXv1nE8pLc=}
+    fileSystemInfo: {createdDateTime: "2023-03-14T16:20:00Z", lastModifiedDateTime: "2023-03-14T16:20:00Z"}
+    parentReference: *documents_ref
+  small: &small
+    id: 01BYE5RZ3SMALLUPL0ADQZ6WY2H6CASSET
+    name: ocm-cassette-small.txt
+    eTag: '"{8D5F1B3A-9E4C-4A7D-8B2F-3C4D5E6F7081},2"'
+    cTag: '"c:{8D5F1B3A-9E4C-4A7D-8B2F-3C4D5E6F7081},1"'
+    webUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/Documents/ocm-cassette-small.txt
+    size: 33
+    createdDateTime: "2024-01-02T03:04:06Z"
+    lastModifiedDateTime: "2024-01-02T03:04:06Z"
+    createdBy: *created_by
+    file:
+      mimeType: text/plain
+      hashes: {quickXorHash: fpSBfhHr7FCeUTpORGSY3Rhvoj4=}
+    fileSystemInfo: {createdDateTime: "2023-05-06T07:08:09Z", lastModifiedDateTime: "2023-06-07T08:09:10Z"}
+    parentReference: *root_ref
+  large: &large
+    id: 01BYE5RZ5LARGEUPL0ADQZ6WY2H6CASSET
+    name: ocm-cassette-large.bin
+    eTag: '"{9E6A2C4B-0F5D-4B8E-9C3A-4D5E6F708192},1"'
+    cTag: '"c:{9E6A2C4B-0F5D-4B8E-9C3A-4D5E6F708192},1"'
+    webUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/Documents/ocm-cassette-large.bin
+    size: 409600
+    createdDateTime: "2024-01-02T03:04:08Z"
+    lastModifiedDateTime: "2024-01-02T03:04:08Z"
+    createdBy: *created_by
+    file:
+      mimeType: application/octet-stream
+      hashes: {quickXorHash: JR/E11pS/OfZSU/pMIUSIY6A504=}
+    fileSystemInfo: {createdDateTime: "2023-07-08T09:10:11Z", lastModifiedDateTime: "2023-07-08T09:10:11Z"}
+    parentReference: *root_ref
+  not_found: &not_found
+    status: 404
+    headers: *json
+    json:
+      error:
+        code: itemNotFound
+        message: The resource could not be found.
+        innerError: {date: "2024-01-02T03:04:06", request-id: 0b7c6d5e-4f3a-2b1c-0d9e-8f7a6b5c4d3e}
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange (Microsoft identity platform v2.0)
+  - request:
+      method: POST
+      url: https://login.microsoftonline.com/organizations/oauth2/v2.0/token
+      form:
+        client_id: REDACTED_CLIENT_ID
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        scope: offline_access Files.ReadWrite.All User.Read
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: {Content-Type: application/json; charset=utf-8}
+      json:
+        token_type: Bearer
+        scope: https://graph.microsoft.com/Files.ReadWrite.All https://graph.microsoft.com/User.Read
+        expires_in: 4565
+        ext_expires_in: 4565
+        access_token: REDACTED_ACCESS_TOKEN
+        refresh_token: REDACTED_REFRESH_TOKEN
+
+  # 2-3. initial delta (no cursor): two pages, ending in a deltaLink
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/root/delta
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)
+        "@odata.nextLink": https://graph.microsoft.com/v1.0/me/drive/root/delta?token=MzslMjM0OyUyMzE7MzsyMzM3Y2Y0NC0xMjM0LTRhNWItOWM4ZC0xZTJmM2E0YjVjNmQ7NjM4MzcyMTk5NTU3MzM2MDAwOzE7
+        value: [*root_item, *documents, *photos]
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/root/delta
+      query: {token: MzslMjM0OyUyMzE7MzsyMzM3Y2Y0NC0xMjM0LTRhNWItOWM4ZC0xZTJmM2E0YjVjNmQ7NjM4MzcyMTk5NTU3MzM2MDAwOzE7}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)
+        "@odata.deltaLink": https://graph.microsoft.com/v1.0/me/drive/root/delta?token=aTE09NjM4MzcyMTk5NTU3MzM2MDAwOzM7MjMzN2NmNDQ
+        value: [*report, *notes]
+
+  # 4-7. enumerate: root children in two pages ($top=2), then Documents, then Photos (empty)
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/items/root/children
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#users('adele%40contoso.com')/drive/items('root')/children
+        "@odata.nextLink": https://graph.microsoft.com/v1.0/me/drive/items/root/children?$top=2&$skiptoken=UGFnZWQ9VFJVRSZwX1NvcnRCZWhhdmlvcj0xJnBfRmlsZUxlYWZSZWY9bm90ZXMudHh0JnBfSUQ9Mw
+        value: [*documents, *notes]
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/items/root/children
+      query: {$top: "2", $skiptoken: UGFnZWQ9VFJVRSZwX1NvcnRCZWhhdmlvcj0xJnBfRmlsZUxlYWZSZWY9bm90ZXMudHh0JnBfSUQ9Mw}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#users('adele%40contoso.com')/drive/items('root')/children
+        value: [*photos]
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ4D5HQS2LYW7RFJ4G7WXQZ2HYMV/children
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value: [*report]
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ2B6GJV3NQ4ZVEH6XLPU7O3QEXT/children
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {value: []}
+
+  # 8-9. read notes.txt: /content redirects to a pre-authenticated URL fetched without a token
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/content
+      headers: *auth
+    response:
+      status: 302
+      headers:
+        Location: https://contoso-my.sharepoint.com/personal/adele_contoso_com/_layouts/15/download.aspx?UniqueId=6b3d9f1e-7c2a-4e5b-8f0d-1a2b3c4d5e6f&Translate=false&tempauth=REDACTED_TEMPAUTH&ApiVersion=2.0
+  - request:
+      method: GET
+      url: https://contoso-my.sharepoint.com/personal/adele_contoso_com/_layouts/15/download.aspx
+      query:
+        UniqueId: 6b3d9f1e-7c2a-4e5b-8f0d-1a2b3c4d5e6f
+        Translate: "false"
+        tempauth: REDACTED_TEMPAUTH
+        ApiVersion: "2.0"
+    response:
+      status: 200
+      headers: {Content-Type: text/plain}
+      text: |
+        Quarterly planning notes
+        - migrate shared drives first
+        - keep version history
+
+  # 10-12. small upload: name lookup (404), simple PUT /content, then set fileSystemInfo
+  - request:
+      method: GET
+      url: "https://graph.microsoft.com/v1.0/me/drive/items/root:/ocm-cassette-small.txt:"
+      headers: *auth
+    response: *not_found
+  - request:
+      method: PUT
+      url: "https://graph.microsoft.com/v1.0/me/drive/items/root:/ocm-cassette-small.txt:/content"
+      query: {"@microsoft.graph.conflictBehavior": replace}
+      headers:
+        Authorization: Bearer REDACTED_ACCESS_TOKEN
+        Content-Type: application/octet-stream
+      body_size: 33
+      body_sha256: 20b47e7c4f0e1e64f509dabfe6cba5a6bd9f220970fd45159c3982bc21ea1ee4
+    response:
+      status: 201
+      headers: *json
+      json:
+        id: 01BYE5RZ3SMALLUPL0ADQZ6WY2H6CASSET
+        name: ocm-cassette-small.txt
+        size: 33
+        createdDateTime: "2024-01-02T03:04:06Z"
+        lastModifiedDateTime: "2024-01-02T03:04:06Z"
+        createdBy: *created_by
+        file:
+          mimeType: text/plain
+          hashes: {quickXorHash: fpSBfhHr7FCeUTpORGSY3Rhvoj4=}
+        fileSystemInfo: {createdDateTime: "2024-01-02T03:04:06Z", lastModifiedDateTime: "2024-01-02T03:04:06Z"}
+        parentReference: *root_ref
+  - request:
+      method: PATCH
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ3SMALLUPL0ADQZ6WY2H6CASSET
+      headers: *auth
+      json:
+        fileSystemInfo: {createdDateTime: "2023-05-06T07:08:09Z", lastModifiedDateTime: "2023-06-07T08:09:10Z"}
+    response:
+      status: 200
+      headers: *json
+      json: *small
+
+  # 13-16. upload session: name lookup (404), createUploadSession, a 320 KiB fragment (202),
+  # and the final fragment (201). Fragments go to the pre-authenticated uploadUrl, no token.
+  - request:
+      method: GET
+      url: "https://graph.microsoft.com/v1.0/me/drive/items/root:/ocm-cassette-large.bin:"
+      headers: *auth
+    response: *not_found
+  - request:
+      method: POST
+      url: "https://graph.microsoft.com/v1.0/me/drive/items/root:/ocm-cassette-large.bin:/createUploadSession"
+      headers: *auth
+      json:
+        item:
+          "@microsoft.graph.conflictBehavior": replace
+          name: ocm-cassette-large.bin
+          fileSystemInfo: {createdDateTime: "2023-07-08T09:10:11Z", lastModifiedDateTime: "2023-07-08T09:10:11Z"}
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#microsoft.graph.uploadSession
+        uploadUrl: https://contoso-my.sharepoint.com/personal/adele_contoso_com/_api/v2.0/drive/items/01BYE5RZ5LARGEUPL0ADQZ6WY2H6CASSET/uploadSession?guid='5f3b2a1c-7d4e-4b8a-9c6f-0e1d2c3b4a59'&overwrite=True&rename=False&dc=0&tempauth=REDACTED_TEMPAUTH
+        expirationDateTime: "2024-01-03T03:04:07.000Z"
+        nextExpectedRanges: ["0-"]
+  - request:
+      method: PUT
+      url: https://contoso-my.sharepoint.com/personal/adele_contoso_com/_api/v2.0/drive/items/01BYE5RZ5LARGEUPL0ADQZ6WY2H6CASSET/uploadSession
+      query: &session
+        guid: "'5f3b2a1c-7d4e-4b8a-9c6f-0e1d2c3b4a59'"
+        overwrite: "True"
+        rename: "False"
+        dc: "0"
+        tempauth: REDACTED_TEMPAUTH
+      headers: {Content-Range: bytes 0-327679/409600}
+      body_size: 327680
+      body_sha256: cadb847d439989901ea3354b4c300d26d0e2f07c3cb91677ffdf62c2f3bc6bf9
+    response:
+      status: 202
+      headers: *json
+      json:
+        expirationDateTime: "2024-01-03T03:04:07.000Z"
+        nextExpectedRanges: ["327680-409599"]
+  - request:
+      method: PUT
+      url: https://contoso-my.sharepoint.com/personal/adele_contoso_com/_api/v2.0/drive/items/01BYE5RZ5LARGEUPL0ADQZ6WY2H6CASSET/uploadSession
+      query: *session
+      headers: {Content-Range: bytes 327680-409599/409600}
+      body_size: 81920
+      body_sha256: 30098ffcb56c2c7d380c5253245f15038ec673d6172138452e35f6c0eb9f31e5
+    response:
+      status: 201
+      headers: *json
+      json: *large
+
+  # 17-18. permissions on the small upload: invite (no email) and an organization link
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ3SMALLUPL0ADQZ6WY2H6CASSET/invite
+      headers: *auth
+      json:
+        recipients: [{email: bob@contoso.com}]
+        roles: [read]
+        requireSignIn: true
+        sendInvitation: false
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#Collection(permission)
+        value:
+          - id: aTowIy5mfG1lbWJlcnNoaXB8Ym9iQGNvbnRvc28uY29t
+            roles: [read]
+            grantedToV2:
+              user: {id: 7e1d4c2b-5a3f-4b6e-8d9c-0a1b2c3d4e5f, displayName: Bob Kelly, email: bob@contoso.com}
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ3SMALLUPL0ADQZ6WY2H6CASSET/createLink
+      headers: *auth
+      json: {type: view, scope: organization}
+    response:
+      status: 201
+      headers: *json
+      json:
+        id: c3f9a8e1-2b4d-4c6e-8f0a-1b2c3d4e5f60
+        roles: [read]
+        link:
+          scope: organization
+          type: view
+          webUrl: "https://contoso-my.sharepoint.com/:t:/g/personal/adele_contoso_com/EbXk3c9QmVhNp7yT2wR4sDkB1aZ6uJ0vL8eF5gH2iM3nOQ"
+
+  # 19. versions of notes.txt, newest (current) first
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K/versions
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#users('adele%40contoso.com')/drive/items('01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K')/versions
+        value:
+          - id: "3.0"
+            lastModifiedDateTime: "2023-05-20T13:02:44Z"
+            size: 78
+            lastModifiedBy: {user: {email: adele@contoso.com, displayName: Adele Vance}}
+          - id: "2.0"
+            lastModifiedDateTime: "2023-04-11T09:30:00Z"
+            size: 61
+            lastModifiedBy: {user: {email: adele@contoso.com, displayName: Adele Vance}}
+          - id: "1.0"
+            lastModifiedDateTime: "2023-03-01T08:15:00Z"
+            size: 25
+            lastModifiedBy: {user: {email: adele@contoso.com, displayName: Adele Vance}}
+
+  # 20. delta round from the stored deltaLink: root, the two uploads, and one deletion
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/me/drive/root/delta
+      query: {token: aTE09NjM4MzcyMTk5NTU3MzM2MDAwOzM7MjMzN2NmNDQ}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        "@odata.context": https://graph.microsoft.com/v1.0/$metadata#Collection(driveItem)
+        "@odata.deltaLink": https://graph.microsoft.com/v1.0/me/drive/root/delta?token=aTE09NjM4MzcyMjA1MDAwMDAwMDAwOzU7MjMzN2NmNDQ
+        value:
+          - *root_item
+          - *small
+          - *large
+          - id: 01BYE5RZ3DELETEDITEMQZ6WY2H6CASSE
+            name: old-draft.txt
+            deleted: {state: deleted}
+            parentReference: *root_ref
+
+  # 21-22. clean up: delete both uploads
+  - request:
+      method: DELETE
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ3SMALLUPL0ADQZ6WY2H6CASSET
+      headers: *auth
+    response:
+      status: 204
+  - request:
+      method: DELETE
+      url: https://graph.microsoft.com/v1.0/me/drive/items/01BYE5RZ5LARGEUPL0ADQZ6WY2H6CASSET
+      headers: *auth
+    response:
+      status: 204

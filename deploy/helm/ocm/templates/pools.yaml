@@ -1,0 +1,77 @@
+{{- if .Values.pools }}
+{{- range $queue := list "files" "mail" "chat" "database" }}
+{{- $replicas := required (printf "missing pool %s" $queue) (index $.Values.pools $queue) }}
+{{- if lt (int $replicas) 1 }}{{ fail "Every enabled worker pool needs a replica" }}{{ end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ocm.fullname" $ }}-{{ $queue }}
+  labels:
+    {{- include "ocm.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $replicas }}
+  selector:
+    matchLabels:
+      {{- include "ocm.selectorLabels" (dict "ctx" $ "component" $queue) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ocm.selectorLabels" (dict "ctx" $ "component" $queue) | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      {{- include "ocm.podScheduling" $ | nindent 6 }}
+      initContainers:
+        - name: schema
+          image: {{ include "ocm.image" $ | quote }}
+          command: ["python", "-m", "ocm.migrate", "--check", "--wait", "300"]
+          env:
+            {{- include "ocm.appEnv" $ | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "ocm.secretMount" $ | nindent 12 }}
+      containers:
+        - name: worker
+          image: {{ include "ocm.image" $ | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command:
+            - celery
+            - -A
+            - ocm.celery_app:celery_app
+            - worker
+            - --queues={{ $queue }}
+            - --concurrency={{ $.Values.worker.concurrency }}
+            - --loglevel=INFO
+          env:
+            {{- include "ocm.appEnv" $ | nindent 12 }}
+            {{- if and (eq $queue "database") $.Values.databaseEndpointsClaim }}
+            - name: OCM_DATABASE_ENDPOINTS_DIR
+              value: /run/ocm-databases
+            {{- end }}
+          resources:
+            {{- toYaml $.Values.worker.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "ocm.secretMount" $ | nindent 12 }}
+            {{- if and (eq $queue "database") $.Values.databaseEndpointsClaim }}
+            - name: database-endpoints
+              mountPath: /run/ocm-databases
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- if and (eq $queue "database") $.Values.databaseEndpointsClaim }}
+        - name: database-endpoints
+          persistentVolumeClaim:
+            claimName: {{ $.Values.databaseEndpointsClaim | quote }}
+            readOnly: true
+        {{- end }}
+        {{- include "ocm.secretVolume" $ | nindent 8 }}
+        - name: tmp
+          emptyDir: {}
+{{- end }}
+{{- end }}

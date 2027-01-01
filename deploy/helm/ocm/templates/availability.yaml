@@ -1,0 +1,37 @@
+{{- if .Values.highAvailability }}
+{{- if or .Values.postgresql.enabled .Values.redis.enabled (not .Values.postgresql.url) (not .Values.redis.url) }}
+{{- fail "HA requires external PostgreSQL and Redis failover endpoints" }}
+{{- end }}
+{{- if or (lt (int .Values.api.replicas) 2) (lt (int .Values.worker.replicas) 2) }}{{ fail "HA requires redundant API and worker replicas" }}{{ end }}
+{{- range $name := list "api" "worker" }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "ocm.fullname" $ }}-{{ $name }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      {{- include "ocm.selectorLabels" (dict "ctx" $ "component" $name) | nindent 6 }}
+{{- end }}
+{{- end }}
+{{- if .Values.alerts }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "ocm.fullname" . }}-availability
+spec:
+  groups:
+    - name: ocm
+      rules:
+        - alert: OcmUnavailable
+          expr: absent(ocm_ready) or max(ocm_ready) == 0
+          for: 2m
+          labels: {severity: critical}
+        - alert: OcmHighErrorRate
+          expr: sum(rate(ocm_http_requests_total{status=~"5.."}[5m])) / sum(rate(ocm_http_requests_total[5m])) > 0.05
+          for: 5m
+          labels: {severity: warning}
+{{- end }}

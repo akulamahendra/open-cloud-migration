@@ -1,0 +1,2551 @@
+{
+  "pbtResults": {
+    "2.3 Write property test for Credential_Store": {
+      "status": "passed",
+      "lastRunTimestamp": 1798309062966
+    },
+    "2.8 Write property test for log redaction": {
+      "status": "passed",
+      "lastRunTimestamp": 1798309082864
+    },
+    "3.4 Write property test for retry delay": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310383870
+    },
+    "3.3 Write property test for token refresh": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310436163
+    },
+    "2.6 Write property test for auth and RBAC": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310437083
+    },
+    "4.5 Write property test for path length check": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310673424
+    },
+    "4.4 Write property test for name sanitization": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310675129
+    },
+    "4.8 Write property test for upload strategy": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310687242
+    },
+    "4.7 Write property test for ChunkBuffer": {
+      "status": "passed",
+      "lastRunTimestamp": 1798310720927
+    },
+    "6.2 Write property test for bootstrap": {
+      "status": "passed",
+      "lastRunTimestamp": 1798311108781
+    },
+    "4.2 Write property test for enumeration": {
+      "status": "passed",
+      "lastRunTimestamp": 1798311125256
+    },
+    "4.10 Write property test for integrity verification": {
+      "status": "passed",
+      "lastRunTimestamp": 1798312008279
+    },
+    "4.13 Write property test for bounded retries": {
+      "status": "passed",
+      "lastRunTimestamp": 1798312973365
+    },
+    "4.15 Write property test for structure preservation across fake connector pairs": {
+      "status": "passed",
+      "lastRunTimestamp": 1798313059088
+    },
+    "4.14 Write stateful property test for resume": {
+      "status": "passed",
+      "lastRunTimestamp": 1798313710848
+    },
+    "6.5 Write property test for backup retention": {
+      "status": "passed",
+      "lastRunTimestamp": 1798345495175
+    },
+    "8.2 Write fast-check property test for locale fallback": {
+      "status": "passed",
+      "lastRunTimestamp": 1798350062451
+    },
+    "10.7 Write property test for unsupported feature fallback": {
+      "status": "passed",
+      "lastRunTimestamp": 1798366027502
+    },
+    "11.3 Write property test for plugin checks": {
+      "status": "passed",
+      "lastRunTimestamp": 1798369001625
+    },
+    "13.2 Write property test for mapping CSV and email matching": {
+      "status": "passed",
+      "lastRunTimestamp": 1798373153595
+    }
+  },
+  "executionHistory": {
+    "1. Set up repository structure and tooling": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307164303
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307195623
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308020000
+      }
+    ],
+    "2.1 Create SQLAlchemy models and initial Alembic migration": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307165892
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308025166
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308551156
+      }
+    ],
+    "2.2 Implement Credential_Store with AES-256-GCM envelope encryption": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166043
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308557076
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309002643
+      }
+    ],
+    "2.3 Write property test for Credential_Store": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166245
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309010267
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310145946
+      }
+    ],
+    "2.4 Implement AuditLog writer with hash chain": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166360
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308557598
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309003607
+      }
+    ],
+    "2.5 Implement authentication, RBAC, and route registry": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166472
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309011272
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310146046
+      }
+    ],
+    "2.6 Write property test for auth and RBAC": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166580
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310312331
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310607230
+      }
+    ],
+    "2.7 Implement structlog redaction processor": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166723
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308559081
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309004613
+      }
+    ],
+    "2.8 Write property test for log redaction": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166847
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309012271
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310147414
+      }
+    ],
+    "3.1 Define the Connector ABC, capabilities, ItemMeta/Permission/Change types, and ProviderLimits": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307166952
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798308559507
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309005279
+      }
+    ],
+    "3.2 Implement ConnectorClient": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167074
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309013264
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310147956
+      }
+    ],
+    "3.3 Write property test for token refresh": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167183
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310313317
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310607722
+      }
+    ],
+    "3.4 Write property test for retry delay": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167314
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310314323
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310609223
+      }
+    ],
+    "3.5 Write unit test for refresh-failure pause and notification": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167470
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310315316
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310609720
+      }
+    ],
+    "4.1 Implement `enumerate_job` Celery task": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167612
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310315725
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310610433
+      }
+    ],
+    "4.2 Write property test for enumeration": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167742
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311013088
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311870374
+      }
+    ],
+    "4.3 Implement PathPolicy `sanitize` and `check_length`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167876
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798309013704
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310148792
+      }
+    ],
+    "4.4 Write property test for name sanitization": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307167990
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310615513
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311004636
+      }
+    ],
+    "4.5 Write property test for path length check": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168111
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310616226
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311005489
+      }
+    ],
+    "4.6 Implement ChunkBuffer and upload strategy selection": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168236
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310157543
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310307094
+      }
+    ],
+    "4.7 Write property test for ChunkBuffer": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168366
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310617511
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311006485
+      }
+    ],
+    "4.8 Write property test for upload strategy": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168496
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310618235
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311007482
+      }
+    ],
+    "4.9 Implement `transfer_item` with FormatConverter, version history, and integrity verification": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168619
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311014490
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311869402
+      }
+    ],
+    "4.10 Write property test for integrity verification": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168732
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311883639
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312841579
+      }
+    ],
+    "4.11 Write unit tests for the format conversion table": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168846
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311884982
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312842558
+      }
+    ],
+    "4.12 Implement `dispatch`, retries, lease reset, and control commands": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307168967
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311885984
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312844054
+      }
+    ],
+    "4.13 Write property test for bounded retries": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169088
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312849768
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345364009
+      }
+    ],
+    "4.14 Write stateful property test for resume": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169210
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312851193
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345365306
+      }
+    ],
+    "4.15 Write property test for structure preservation across fake connector pairs": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169339
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312852185
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345365491
+      }
+    ],
+    "5.1 Implement Google Drive connector (OAuth, enumerate, read/export, write, permissions, versions, changes)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169458
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312853191
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375009
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345392555
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346196852
+      }
+    ],
+    "5.2 Implement OneDrive connector (Graph OAuth, enumerate, read, resumable write, permissions, versions, delta)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169580
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312853947
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375106
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345393518
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346197833
+      }
+    ],
+    "5.3 Write integration tests for both connectors with VCR fixtures": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169706
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375180
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346210707
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349958457
+      }
+    ],
+    "6.1 Implement `bootstrap` secret generation (protected volume or Kubernetes Secret, no-op when present)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169826
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310619236
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311008205
+      }
+    ],
+    "6.2 Write property test for bootstrap": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307169957
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311015204
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311871866
+      }
+    ],
+    "6.3 Create docker compose and Helm chart; run Alembic `upgrade head` under advisory lock before readiness; `/healthz`, `/readyz`, `/metrics`; worker scaling": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170085
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311016415
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311872319
+      }
+    ],
+    "6.4 Implement encrypted backup beat task, pruning to newest N, and `ocm backup restore`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170205
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798311886637
+      },
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798312844265
+      }
+    ],
+    "6.5 Write property test for backup retention": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170331
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375261
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345394552
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346198620
+      }
+    ],
+    "6.6 Write smoke tests for compose and Helm on kind reaching ready, and migrations-before-ready": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170450
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375324
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346211418
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349958997
+      }
+    ],
+    "7.1 Implement `/api/v1` routes for connectors, jobs, items, batches, control commands, reports stub, and SSE progress endpoint": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170567
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375410
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345395551
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346199509
+      }
+    ],
+    "7.2 Implement Typer CLI `ocm` with token auth: `job run|pause|resume|cancel`, `report get`, `backup restore` (plan and batch commands added in later phases)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170685
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375469
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346212910
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349960500
+      }
+    ],
+    "7.3 Write API and CLI unit tests": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307170905
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375532
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349966683
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351064456
+      }
+    ],
+    "8.1 Build SPA shell with react-i18next, `en` fallback, Intl formatting, RTL `dir`, Radix primitives, typed `/api/v1` client, login, and first-run setup wizard (Admin, TLS, notifications, optional LLM_Provider)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171026
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375594
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798346213983
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349961397
+      }
+    ],
+    "8.2 Write fast-check property test for locale fallback": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171158
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375656
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349967212
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351065950
+      }
+    ],
+    "8.3 Write unit tests for RTL layout, locale formatting, and setup wizard": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171280
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375716
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349968111
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351066433
+      }
+    ],
+    "8.4 Write Playwright tests with axe-core and keyboard-only navigation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171396
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375777
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349969043
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351067141
+      }
+    ],
+    "9. Checkpoint - Phase 1 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171514
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375836
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351071370
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798352071952
+      }
+    ],
+    "10.1 Implement SharePoint Online connector": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171643
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375897
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798352081729
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798361653623
+      }
+    ],
+    "10.2 Implement Dropbox connector with team spaces (`Dropbox-API-Path-Root`)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171756
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345375961
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798352082701
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798361654606
+      }
+    ],
+    "10.3 Implement Box connector": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307171878
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376025
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798352084183
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798361655157
+      }
+    ],
+    "10.4 Implement Egnyte connector": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172001
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376087
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798352084697
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798361656597
+      }
+    ],
+    "10.5 Implement Citrix ShareFile connector": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172116
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376149
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798361666580
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798362731217
+      }
+    ],
+    "10.6 Implement FeatureFallback, MetadataColumnMapper, and tenant-to-tenant jobs (two instances of one type)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172235
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376213
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798362736696
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365873903
+      }
+    ],
+    "10.7 Write property test for unsupported feature fallback": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172354
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376272
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365879189
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798367352381
+      }
+    ],
+    "10.8 Write unit tests for SharePoint metadata columns": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172473
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376335
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365880183
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798367353859
+      }
+    ],
+    "10.9 Write integration tests for the five connectors with VCR fixtures": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172594
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376407
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365881186
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798367354353
+      }
+    ],
+    "11.1 Publish `ocm-connector-sdk`: interface ABC, `LocalFolderConnector`, `ocm-conformance` pytest suite, `ocm-plugin.toml` manifest schema": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172721
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376469
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798352086163
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798361657284
+      }
+    ],
+    "11.2 Implement PluginInstaller: signature verification, interface_version compatibility (same major, minor <= Platform), conformance metadata checks, unsigned install with flag + confirmation + audit, entry-point discovery on worker start": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172842
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376565
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798362737409
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365874431
+      }
+    ],
+    "11.3 Write property test for plugin checks": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307172956
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376624
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365882181
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798369351517
+      }
+    ],
+    "11.4 Write unit test for unsigned install confirmation and integration test for hot-load after worker restart": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173076
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376688
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798365883398
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798367355165
+      }
+    ],
+    "12. Checkpoint - Phase 2 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173198
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376749
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798369356326
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798370368239
+      }
+    ],
+    "13.1 Implement DirectoryImporter, UserMapping model, UserMapper (CSV, manual, case-insensitive exact email), and CSV export": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173305
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376809
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798370373492
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798373032002
+      }
+    ],
+    "13.2 Write property test for mapping CSV and email matching": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173417
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376869
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798373037710
+      }
+    ],
+    "13.3 Implement MappingValidator and dispatcher gate on confirmed and valid mappings": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173525
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376934
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798373038577
+      }
+    ],
+    "13.4 Write property test for mapping gating": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173644
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345376995
+      }
+    ],
+    "13.5 Implement PermissionTranslator with ranked RoleTable, per-job overrides, external-sharing skip, downgrade recording, `notify=False`, and PermissionResult rows": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173739
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377059
+      },
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798373039797
+      }
+    ],
+    "13.6 Write property test for permission translation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173827
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377122
+      }
+    ],
+    "13.7 Add mapping API routes and mapping review UI (CSV upload/download, confirm, invalid flags)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307173922
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377182
+      }
+    ],
+    "14. Checkpoint - Phase 3 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174029
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377243
+      }
+    ],
+    "15.1 Implement DeltaPlanner (change feed cursor or modified_at high-water mark, cursor committed only on success)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174127
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377301
+      }
+    ],
+    "15.2 Write property test for delta selection": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174236
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377391
+      }
+    ],
+    "15.3 Implement ConflictResolver (overwrite, keep_both, skip) and deletion-sync with `WriteRecord(kind=\"deleted\")`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174424
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345377906
+      }
+    ],
+    "15.4 Write property test for conflict policy and deletion sync": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174510
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378027
+      }
+    ],
+    "15.5 Implement RollbackService `preview` and `execute`, rollback report, audit entry, API route, `ocm batch rollback`, and rollback UI with confirmation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174603
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378126
+      }
+    ],
+    "15.6 Write stateful property test for rollback": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174701
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378227
+      }
+    ],
+    "15.7 Write unit test for rollback audit entry outcome counts": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174805
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378318
+      }
+    ],
+    "16. Checkpoint - Phase 4 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307174901
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378441
+      }
+    ],
+    "17.1 Implement Schedule model and celery-beat custom Scheduler (`at`, `cron`, `window`; zoneinfo + croniter; window end sets `pause_requested`)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175085
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378612
+      }
+    ],
+    "17.2 Write property test for schedule evaluation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175202
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378743
+      }
+    ],
+    "17.3 Implement Throughput_Controller `step` loop, shared account Redis semaphore, and `concurrency_events` recording": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175294
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378859
+      }
+    ],
+    "17.4 Write property test for throughput controller": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175397
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345378974
+      }
+    ],
+    "17.5 Write stateful property test for concurrency limits": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175488
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379055
+      }
+    ],
+    "17.6 Add schedule and throughput API routes and UI (schedule editor, concurrency chart)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175590
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379148
+      }
+    ],
+    "17.7 Write integration test for control command latency under 30 s": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175685
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379227
+      }
+    ],
+    "18. Checkpoint - Phase 5 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175781
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379313
+      }
+    ],
+    "19.1 Implement AssessmentService with read-guard wrapper, counts, sizes, top-N, versions, unsupported items, path violations, shares, risks, quota shortfall; CSV and PDF export": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175876
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379401
+      }
+    ],
+    "19.2 Write property test for assessment": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307175977
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379483
+      }
+    ],
+    "19.3 Implement Report_Service (job summary, item report, CSV/PDF), SSE progress every 5 s, Notifier (SMTP, signed webhooks)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176071
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379569
+      }
+    ],
+    "19.4 Write property test for report aggregates": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176182
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379666
+      }
+    ],
+    "19.5 Write unit tests for notifications": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176286
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379749
+      }
+    ],
+    "20.1 Add migration with INSERT-only grant and trigger raising on UPDATE/DELETE; audit export endpoint (CSV, JSON Lines) returning SHA-256 digest; audit viewer UI": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176390
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379835
+      }
+    ],
+    "20.2 Write property test for audit completeness and append-only": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176493
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379914
+      }
+    ],
+    "20.3 Write property test for audit export digest": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176616
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345379999
+      }
+    ],
+    "21.1 Implement validation loop (counts, sizes, structure, hashes, permissions vs. PermissionTranslator output; matched/mismatched/missing; auto re-queue bounded by retry count; validation report)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176733
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380089
+      }
+    ],
+    "21.2 Write property test for validation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176833
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380177
+      }
+    ],
+    "22.1 Implement ResidencyPolicy, region-labeled workers and queues, JobRouter (`blocked_residency`), TLS 1.2 minimum on HTTP clients, RetentionJob": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307176936
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380285
+      }
+    ],
+    "22.2 Write property test for residency routing (worker side; extended to LLM_Providers in task 30.5)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177056
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380376
+      }
+    ],
+    "22.3 Write property test for retention purge": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177230
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380466
+      }
+    ],
+    "22.4 Implement Cost_Estimator (duration, compute hours, egress, cost; actuals recorded on completion) and CostEstimate model": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177386
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380545
+      }
+    ],
+    "22.5 Write property test for cost estimate": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177526
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380632
+      }
+    ],
+    "22.6 Add assessment, report, validation, residency, and cost UI screens and API routes": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177721
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380724
+      }
+    ],
+    "23. Checkpoint - Phase 6 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177829
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380909
+      }
+    ],
+    "24.1 Implement Gmail connector (raw RFC 822 import, `internalDateSource=dateHeader`, Calendar, People)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307177924
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345380992
+      }
+    ],
+    "24.2 Implement Exchange Online connector (Graph MIME import, extended properties for received time and read flag, calendar, contacts)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178027
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381077
+      }
+    ],
+    "24.3 Implement IMAP source connector (TLS, UIDVALIDITY/UID tracking)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178116
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381164
+      }
+    ],
+    "24.4 Implement LabelStrategy, date/folder filters, and Message-ID dedupe index for delta passes": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178209
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381256
+      }
+    ],
+    "24.5 Write property test for mail mapping": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178311
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381344
+      }
+    ],
+    "24.6 Write integration tests for mail connectors with VCR fixtures": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178421
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381429
+      }
+    ],
+    "25. Checkpoint - Phase 7 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178546
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381520
+      }
+    ],
+    "26.1 Implement Slack source connector (Conversations API and export)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178650
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381622
+      }
+    ],
+    "26.2 Implement Teams connector (Graph export source; migration-mode destination with `completeMigration`; attachments to channel SharePoint folder)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178768
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381714
+      }
+    ],
+    "26.3 Implement Google Chat connector (source and import-mode destination)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178861
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381797
+      }
+    ],
+    "26.4 Implement ChannelMapper, timestamp-ordered threaded writes, and fallback author prefix": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307178947
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345381885
+      }
+    ],
+    "26.5 Write property test for chat migration": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179042
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382002
+      }
+    ],
+    "26.6 Write integration tests for Teams and Google Chat import modes": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179142
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382085
+      }
+    ],
+    "27. Checkpoint - Phase 8 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179244
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382178
+      }
+    ],
+    "28.1 Implement Google Admin SDK and Graph readers for OAuth grants, SSO apps, licenses, and sign-in activity; SaaSApp and License models": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179332
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382263
+      }
+    ],
+    "28.2 Implement inactive-license detection (default 90 days) and monthly inactive cost": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179439
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382390
+      }
+    ],
+    "28.3 Write property test for inactive licenses": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179673
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382478
+      }
+    ],
+    "28.4 Implement offboarding plans (transfer job, license removal, suspension) behind confirmation, plus SaaS UI": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179762
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382572
+      }
+    ],
+    "28.5 Write integration tests for SaaS readers with VCR fixtures": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179853
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382670
+      }
+    ],
+    "29. Checkpoint - Phase 9 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307179938
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382773
+      }
+    ],
+    "30.1 Implement MetadataAllowlist model with validator (denylist and content-kind refusal), `filter_payload`, and AIGateway `send` with audit; import-linter contract that only the gateway imports LLM clients": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180024
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382869
+      }
+    ],
+    "30.2 Write property test for gateway filtering": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180112
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345382959
+      }
+    ],
+    "30.3 Write property test for truncation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180203
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383047
+      }
+    ],
+    "30.4 Implement LLMRouter with Ollama default, OpenAI and Anthropic providers, residency filtering, external-provider confirmation, and `503 AI_UNAVAILABLE`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180291
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383133
+      }
+    ],
+    "30.5 Write unit tests for external provider confirmation and unavailability; extend Property 29 test to LLM_Provider routing": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180382
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383257
+      }
+    ],
+    "31.1 Implement MigrationPlan, PlanApproval, PlannedAction, plan versioning with content hash, PlanApplier, plan API routes, and `ocm plan create|validate|diff|apply`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180472
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383342
+      }
+    ],
+    "31.2 Write stateful property test for approval gate": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180565
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383433
+      }
+    ],
+    "31.3 Implement AI features with schema-validated outputs: `propose_user_mappings`, `diagnose_failures`, `optimize_schedule`, `draft_job_from_text`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180651
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383539
+      }
+    ],
+    "31.4 Write property test for AI mapping proposals": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180736
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383643
+      }
+    ],
+    "31.5 Write property test for failure grouping": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180829
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383804
+      }
+    ],
+    "31.6 Write property test for invalid AI output": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307180929
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383900
+      }
+    ],
+    "31.7 Implement `propose_plan` with partition post-processor and RuleBasedPlanner (by owner and size, 50 GB target, nightly deltas, Cutover after third delta)": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181023
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345383999
+      }
+    ],
+    "31.8 Write property test for plan partitioning": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181118
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384099
+      }
+    ],
+    "32.1 Implement wizard backend endpoints and six SPA screens (Connect, Discover, Map, Plan, Estimate, Approve) with editable proposals and rule-based fallback": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181216
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384190
+      }
+    ],
+    "32.2 Write unit test for wizard without LLM and Playwright keyboard-only test asserting at most 6 screens": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181391
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384299
+      }
+    ],
+    "33.1 Implement Runbook JSON Schema, RunbookService parse (YAML-path errors), serializer with secret rejection, export/import, `diff`, built-in Runbooks in `runbooks/builtin/`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181475
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384395
+      }
+    ],
+    "33.2 Write property test for Runbook round trip": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181565
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384481
+      }
+    ],
+    "33.3 Write property test for Runbook diff": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307181869
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384568
+      }
+    ],
+    "33.4 Write unit test that built-in Runbooks validate against the schema": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307182180
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384654
+      }
+    ],
+    "33.5 Implement GitOpsPoller creating `pending_approval` plans tagged with commit SHA": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307182556
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384749
+      }
+    ],
+    "33.6 Write integration test against a local Git server": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307182881
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384857
+      }
+    ],
+    "34.1 Implement ErrorClassifier (rules, then AI fallback), RemediationAllowlist with validator rejecting delete/permission_change effects, RemediationPolicy, default actions, hold-for-confirmation, 3-attempt cap, audit with actor `self-healing`": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307183167
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345384953
+      }
+    ],
+    "34.2 Write property test for self-healing": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307183449
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385041
+      }
+    ],
+    "34.3 Write property test for allowlist versioning": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307183777
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385145
+      }
+    ],
+    "35.1 Implement AssistantAction registry, executor calling REST with requester token, confirmation for apply/cancel/rollback, declines with reason, audit; chat UI": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184030
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385244
+      }
+    ],
+    "35.2 Write property test for Chat_Assistant": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184166
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385345
+      }
+    ],
+    "35.3 Write unit test for the action set": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184298
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385438
+      }
+    ],
+    "36. Checkpoint - Phase 10 complete": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184383
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385524
+      }
+    ],
+    "37.1 Implement PostgreSQL, MySQL, SQL Server, and MongoDB connectors with SchemaModel introspection and AI schema mapper via AI_Gateway": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184476
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385618
+      }
+    ],
+    "37.2 Implement TypeMapper with fallbacks, keyset/COPY data copy, order-independent checksum validation, CDC delta passes, and destructive overwrite as PlannedAction": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184567
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385708
+      }
+    ],
+    "37.3 Write property test for type mapping and checksums": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184650
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385795
+      }
+    ],
+    "37.4 Write integration tests for each engine and CDC": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184742
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345385899
+      }
+    ],
+    "38.1 Implement TenantContext middleware, RLS policies, `403 TENANT_MISMATCH`, MSP Administrator role, tenant create/switch (audited), per-Tenant worker quota semaphore, usage reports, branding, hidden Tenant UI when disabled": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184826
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386000
+      }
+    ],
+    "38.2 Write property test for tenant isolation": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307184911
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386090
+      }
+    ],
+    "38.3 Write unit tests for tenant switch audit, branding, and single-tenant default": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307185007
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386194
+      }
+    ],
+    "39.1 Implement signed registry index fetch and validation, registry browse UI, install through PluginInstaller": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307185105
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386294
+      }
+    ],
+    "39.2 Write property test for registry entries": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307185194
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386389
+      }
+    ],
+    "40.1 Add CI checks for OpenAPI coverage of all SPA API calls, route-registry enumeration, import-linter, TLS minimum, and encrypted backups": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307185282
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386484
+      }
+    ],
+    "40.2 Write Playwright end-to-end test from wizard through approval, execution, validation report, and rollback against fake connectors": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307185384
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386576
+      }
+    ],
+    "41. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798307185497
+      },
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345386656
+      }
+    ],
+    "2. Implement data, security, and audit foundations": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310607298
+      }
+    ],
+    "3. Implement the Connector framework": [
+      {
+        "executionId": "5c40755e-9eb7-4ac2-a1cc-2be26b9974d6",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798310609778
+      }
+    ],
+    "4. Implement the Migration_Engine": [
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798345365553
+      }
+    ],
+    "5. Implement Google Drive and OneDrive Storage_Connectors": [
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349958609
+      }
+    ],
+    "6. Implement zero-config deployment": [
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798349959138
+      }
+    ],
+    "7. Implement REST API v1 and CLI": [
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351064583
+      }
+    ],
+    "8. Implement frontend baseline": [
+      {
+        "executionId": "5d1cef98-2571-4534-8a3d-4086d42d716e",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798351067281
+      }
+    ],
+    "10. Implement additional Storage_Connectors and fallbacks": [
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798367354429
+      }
+    ],
+    "11. Implement Plugin_SDK and PluginInstaller": [
+      {
+        "executionId": "0328e462-57e4-46d4-994f-392738dfc9d8",
+        "chatSessionId": "sess_5b238a3d-a2e2-4f25-847b-4ea1a011ca53",
+        "timestamp": 1798369351635
+      }
+    ]
+  }
+}

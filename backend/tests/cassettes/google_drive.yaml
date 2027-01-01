@@ -1,0 +1,426 @@
+# Hand-authored cassette modeled on documented Google OAuth 2.0 and Drive API v3 responses.
+# Replayed by tests/test_connector_cassettes.py::test_google_drive_cassette_replay.
+# Tokens and the upload session id are REDACTED_* placeholders (see tests/cassette.py).
+scenario: >-
+  Google Drive (My Drive): OAuth code exchange, change cursor, paginated enumerate, read,
+  multipart upload, resumable upload, permission writes, revisions, a two-page changes round,
+  and trashing the two uploads.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+  share_with: bob@example.com
+  share_domain: example.com
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; charset=UTF-8
+  list_fields: &list_fields >-
+    nextPageToken,files(id,name,mimeType,parents,size,md5Checksum,createdTime,modifiedTime,owners(emailAddress),driveId,headRevisionId,trashed)
+  write_fields: &write_fields id,name,mimeType,size,md5Checksum,headRevisionId
+  change_fields: &change_fields >-
+    nextPageToken,newStartPageToken,changes(changeType,removed,fileId,file(id,name,mimeType,parents,size,md5Checksum,createdTime,modifiedTime,owners(emailAddress),driveId,headRevisionId,trashed))
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange
+  - request:
+      method: POST
+      url: https://oauth2.googleapis.com/token
+      form:
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json:
+        access_token: REDACTED_ACCESS_TOKEN
+        expires_in: 3599
+        refresh_token: REDACTED_REFRESH_TOKEN
+        scope: https://www.googleapis.com/auth/drive
+        token_type: Bearer
+
+  # 2. changes.getStartPageToken, the cursor for the changes round at the end
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/changes/startPageToken
+      query: {supportsAllDrives: "true"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {startPageToken: "1047"}
+
+  # 3-5. enumerate: My Drive root in two pages (pageSize 2), then the Projects folder
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        q: "'root' in parents and trashed = false"
+        fields: *list_fields
+        pageSize: "2"
+        orderBy: folder,name
+        corpora: allDrives
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        nextPageToken: "~!!~AI9FV7TXq0mR3nB8vK2pL5wY7cZ1dF4gH6jS9aE0tU3iO"
+        files:
+          - id: 1Qm3c5yVbT7nJk2Xw9pLhGd4sFzRaEoUi
+            name: Projects
+            mimeType: application/vnd.google-apps.folder
+            parents: [0AKfVhJcTRsS3Uk9PVA]
+            createdTime: "2023-01-10T09:00:00.000Z"
+            modifiedTime: "2023-03-14T16:20:00.000Z"
+            owners: [{emailAddress: adele@example.com}]
+            trashed: false
+          - id: 1Zb8yWq2LkP0xR5tVnC7hJ3mD9sFgAeTuYiOpQwErTy
+            name: Budget 2024
+            mimeType: application/vnd.google-apps.spreadsheet
+            parents: [0AKfVhJcTRsS3Uk9PVA]
+            createdTime: "2023-02-01T10:30:00.000Z"
+            modifiedTime: "2023-04-02T11:45:12.345Z"
+            owners: [{emailAddress: adele@example.com}]
+            headRevisionId: ALm37BWm9yQx1n2b3c4d5e6f7g8h9i0j
+            trashed: false
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        q: "'root' in parents and trashed = false"
+        fields: *list_fields
+        pageSize: "2"
+        orderBy: folder,name
+        corpora: allDrives
+        pageToken: "~!!~AI9FV7TXq0mR3nB8vK2pL5wY7cZ1dF4gH6jS9aE0tU3iO"
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        files:
+          - id: 1Hx4nM7kQ2pL9vB3cZ6wY8tR5sD1fG0jE
+            name: notes.txt
+            mimeType: text/plain
+            parents: [0AKfVhJcTRsS3Uk9PVA]
+            size: "78"
+            md5Checksum: b0b9ad8bc8a3f34f1923277b3a83297a
+            createdTime: "2023-03-01T08:15:00.000Z"
+            modifiedTime: "2023-05-20T13:02:44.120Z"
+            owners: [{emailAddress: adele@example.com}]
+            headRevisionId: 0B4nM7kQ2pL9vYVZ1dE9xN1lWc3BIVT0
+            trashed: false
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        q: "'1Qm3c5yVbT7nJk2Xw9pLhGd4sFzRaEoUi' in parents and trashed = false"
+        fields: *list_fields
+        pageSize: "2"
+        orderBy: folder,name
+        corpora: allDrives
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        files:
+          - id: 1Pd9wE3rT6yU2iO8pA4sD7fG5hJ1kL0zX
+            name: plan.pdf
+            mimeType: application/pdf
+            parents: [1Qm3c5yVbT7nJk2Xw9pLhGd4sFzRaEoUi]
+            size: "48213"
+            md5Checksum: 9e107d9d372bb6826bd81d3542a419d6
+            createdTime: "2023-03-14T16:20:00.000Z"
+            modifiedTime: "2023-03-14T16:20:00.000Z"
+            owners: [{emailAddress: adele@example.com}]
+            headRevisionId: 0B9wE3rT6yU2iO8cGxhbi5wZGYvVjE
+            trashed: false
+
+  # 6. read notes.txt (alt=media)
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files/1Hx4nM7kQ2pL9vB3cZ6wY8tR5sD1fG0jE
+      query: {supportsAllDrives: "true", alt: media}
+      headers: *auth
+    response:
+      status: 200
+      headers: {Content-Type: text/plain}
+      text: |
+        Quarterly planning notes
+        - migrate shared drives first
+        - keep version history
+
+  # 7-8. small upload: name lookup, then one multipart request
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        q: "name = 'ocm-cassette-small.txt' and 'root' in parents and trashed = false"
+        fields: *list_fields
+        pageSize: "10"
+        corpora: allDrives
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {files: []}
+  - request:
+      method: POST
+      url: https://www.googleapis.com/upload/drive/v3/files
+      query: {supportsAllDrives: "true", uploadType: multipart, fields: *write_fields}
+      headers: *auth
+      multipart:
+        metadata:
+          name: ocm-cassette-small.txt
+          parents: [root]
+          mimeType: text/plain
+          createdTime: "2023-05-06T07:08:09.000Z"
+          modifiedTime: "2023-06-07T08:09:10.000Z"
+        media_type: text/plain
+        media_size: 33
+        media_sha256: 20b47e7c4f0e1e64f509dabfe6cba5a6bd9f220970fd45159c3982bc21ea1ee4
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: 1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO
+        name: ocm-cassette-small.txt
+        mimeType: text/plain
+        size: "33"
+        md5Checksum: 943c49c223f20ec1051474a2520ac848
+        headRevisionId: 0B4LlUpL0aDeDfIlE7dTdmN1RYWjFRPQ
+
+  # 9-12. resumable upload: name lookup, open the session, a 256 KiB chunk (308), final chunk
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        q: "name = 'ocm-cassette-large.bin' and 'root' in parents and trashed = false"
+        fields: *list_fields
+        pageSize: "10"
+        corpora: allDrives
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {files: []}
+  - request:
+      method: POST
+      url: https://www.googleapis.com/upload/drive/v3/files
+      query: {supportsAllDrives: "true", uploadType: resumable, fields: *write_fields}
+      headers:
+        Authorization: Bearer REDACTED_ACCESS_TOKEN
+        X-Upload-Content-Type: application/octet-stream
+      json:
+        name: ocm-cassette-large.bin
+        parents: [root]
+        mimeType: application/octet-stream
+        createdTime: "2023-07-08T09:10:11.000Z"
+        modifiedTime: "2023-07-08T09:10:11.000Z"
+    response:
+      status: 200
+      headers:
+        Location: https://www.googleapis.com/upload/drive/v3/files?supportsAllDrives=true&uploadType=resumable&fields=id%2Cname%2CmimeType%2Csize%2Cmd5Checksum%2CheadRevisionId&upload_id=REDACTED_UPLOAD_ID
+  - request:
+      method: PUT
+      url: https://www.googleapis.com/upload/drive/v3/files
+      query: &session
+        supportsAllDrives: "true"
+        uploadType: resumable
+        fields: *write_fields
+        upload_id: REDACTED_UPLOAD_ID
+      headers:
+        Authorization: Bearer REDACTED_ACCESS_TOKEN
+        Content-Range: bytes 0-262143/*
+      body_size: 262144
+      body_sha256: 31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be
+    response:
+      status: 308
+      headers: {Range: bytes=0-262143}
+  - request:
+      method: PUT
+      url: https://www.googleapis.com/upload/drive/v3/files
+      query: *session
+      headers:
+        Authorization: Bearer REDACTED_ACCESS_TOKEN
+        Content-Range: bytes 262144-307199/307200
+      body_size: 45056
+      body_sha256: 1a5825624f1aa8293e26a32d1ed64ddcda743982a9cfd9f09cb4d6fa5c8b7ad7
+    response:
+      status: 200
+      headers: *json
+      json:
+        id: 1Lg8RgUpL0aDeDfIlE2xQ5wE1rT7yU4iP
+        name: ocm-cassette-large.bin
+        mimeType: application/octet-stream
+        size: "307200"
+        md5Checksum: b79ea70797fef4f144daad8687c5a2fd
+        headRevisionId: 0B8RgUpL0aDeDfIlE2N2hVOFFxY3BEVT0
+
+  # 13-14. permissions.create on the small upload, without notification emails
+  - request:
+      method: POST
+      url: https://www.googleapis.com/drive/v3/files/1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO/permissions
+      query: {supportsAllDrives: "true", fields: id, sendNotificationEmail: "false"}
+      headers: *auth
+      json: {type: user, role: reader, emailAddress: bob@example.com}
+    response:
+      status: 200
+      headers: *json
+      json: {id: "08734198213587463125"}
+  - request:
+      method: POST
+      url: https://www.googleapis.com/drive/v3/files/1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO/permissions
+      query: {supportsAllDrives: "true", fields: id}
+      headers: *auth
+      json: {type: domain, role: reader, domain: example.com}
+    response:
+      status: 200
+      headers: *json
+      json: {id: "13527468790123456789k"}
+
+  # 15. revisions.list for notes.txt (the last revision is the current content)
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files/1Hx4nM7kQ2pL9vB3cZ6wY8tR5sD1fG0jE/revisions
+      query:
+        fields: nextPageToken,revisions(id,size,md5Checksum,modifiedTime,mimeType)
+        pageSize: "1000"
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        revisions:
+          - id: 0B4nM7kQ2pL9vSmJrZ0ZCa0xQbW5vPQ
+            mimeType: text/plain
+            modifiedTime: "2023-03-01T08:15:00.000Z"
+            size: "50"
+            md5Checksum: 2f2a8cb3c4dd8ab9a4a8c1bf0d8b3e51
+          - id: 0B4nM7kQ2pL9vYVZ1dE9xN1lWc3BIVT0
+            mimeType: text/plain
+            modifiedTime: "2023-05-20T13:02:44.120Z"
+            size: "78"
+            md5Checksum: b0b9ad8bc8a3f34f1923277b3a83297a
+
+  # 16-19. changes.list from the start token: page 1, root lookups for paths, page 2
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/changes
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        includeRemoved: "true"
+        pageSize: "2"
+        fields: *change_fields
+        pageToken: "1047"
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        nextPageToken: "1049"
+        changes:
+          - changeType: file
+            removed: false
+            fileId: 1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO
+            file:
+              id: 1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO
+              name: ocm-cassette-small.txt
+              mimeType: text/plain
+              parents: [0AKfVhJcTRsS3Uk9PVA]
+              size: "33"
+              md5Checksum: 943c49c223f20ec1051474a2520ac848
+              createdTime: "2023-05-06T07:08:09.000Z"
+              modifiedTime: "2023-06-07T08:09:10.000Z"
+              owners: [{emailAddress: adele@example.com}]
+              headRevisionId: 0B4LlUpL0aDeDfIlE7dTdmN1RYWjFRPQ
+              trashed: false
+          - changeType: file
+            removed: false
+            fileId: 1Lg8RgUpL0aDeDfIlE2xQ5wE1rT7yU4iP
+            file:
+              id: 1Lg8RgUpL0aDeDfIlE2xQ5wE1rT7yU4iP
+              name: ocm-cassette-large.bin
+              mimeType: application/octet-stream
+              parents: [0AKfVhJcTRsS3Uk9PVA]
+              size: "307200"
+              md5Checksum: b79ea70797fef4f144daad8687c5a2fd
+              createdTime: "2023-07-08T09:10:11.000Z"
+              modifiedTime: "2023-07-08T09:10:11.000Z"
+              owners: [{emailAddress: adele@example.com}]
+              headRevisionId: 0B8RgUpL0aDeDfIlE2N2hVOFFxY3BEVT0
+              trashed: false
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files/root
+      query: {supportsAllDrives: "true", fields: id}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {id: 0AKfVhJcTRsS3Uk9PVA}
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/files/0AKfVhJcTRsS3Uk9PVA
+      query: {supportsAllDrives: "true", fields: "id,name,parents,driveId"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {id: 0AKfVhJcTRsS3Uk9PVA, name: My Drive}
+  - request:
+      method: GET
+      url: https://www.googleapis.com/drive/v3/changes
+      query:
+        supportsAllDrives: "true"
+        includeItemsFromAllDrives: "true"
+        includeRemoved: "true"
+        pageSize: "2"
+        fields: *change_fields
+        pageToken: "1049"
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        newStartPageToken: "1051"
+        changes:
+          - changeType: file
+            removed: true
+            fileId: 1Rm6oVeDfIlE9xQ3wE5rT2yU8iO4pA7sD
+
+  # 20-21. clean up: move both uploads to the trash
+  - request:
+      method: PATCH
+      url: https://www.googleapis.com/drive/v3/files/1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO
+      query: {supportsAllDrives: "true", fields: id}
+      headers: *auth
+      json: {trashed: true}
+    response:
+      status: 200
+      headers: *json
+      json: {id: 1Sm4LlUpL0aDeDfIlE7xQ2wE9rT3yU6iO}
+  - request:
+      method: PATCH
+      url: https://www.googleapis.com/drive/v3/files/1Lg8RgUpL0aDeDfIlE2xQ5wE1rT7yU4iP
+      query: {supportsAllDrives: "true", fields: id}
+      headers: *auth
+      json: {trashed: true}
+    response:
+      status: 200
+      headers: *json
+      json: {id: 1Lg8RgUpL0aDeDfIlE2xQ5wE1rT7yU4iP}

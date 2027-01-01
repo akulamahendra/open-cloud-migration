@@ -1,0 +1,221 @@
+# Hand-authored cassette modeled on documented Google OAuth 2.0, Google Chat API v1 (spaces,
+# messages, media, import mode) and Admin SDK Directory API responses. Replayed by
+# tests/test_mail_chat_cassettes.py::test_google_chat_cassette_replay.
+scenario: >-
+  Google Chat as a source: OAuth code exchange, spaces, two pages of messages (createTime
+  ascending; a thread of two), sender emails through the Directory API (one sender no longer
+  exists), and an uploaded attachment read through media.download. Then as an import-mode
+  destination driven by the ChatMigrator: an importMode space with the source creation time,
+  an attachment uploaded with media.upload, a message created with its original createTime
+  that references it, a reply in the same thread posted as the fallback account with the
+  "Originally posted by" prefix, and completeImport.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; charset=UTF-8
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange
+  - request:
+      method: POST
+      url: https://oauth2.googleapis.com/token
+      form:
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json:
+        access_token: REDACTED_ACCESS_TOKEN
+        expires_in: 3599
+        refresh_token: REDACTED_REFRESH_TOKEN
+        scope: https://www.googleapis.com/auth/chat.import https://www.googleapis.com/auth/chat.spaces https://www.googleapis.com/auth/chat.messages
+        token_type: Bearer
+
+  # 2. spaces.list
+  - request:
+      method: GET
+      url: https://chat.googleapis.com/v1/spaces
+      query: {pageSize: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        spaces:
+          - {name: spaces/AAA, displayName: Eng, spaceType: SPACE, createTime: "2024-05-01T08:00:00Z"}
+          - {name: spaces/DM1, spaceType: DIRECT_MESSAGE, singleUserBotDm: false, createTime: "2024-05-03T08:00:00Z"}
+
+  # 3-5. spaces.messages.list page 1, with the two senders looked up in the directory
+  - request:
+      method: GET
+      url: https://chat.googleapis.com/v1/spaces/AAA/messages
+      query: {orderBy: createTime asc, pageSize: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        messages:
+          - name: spaces/AAA/messages/M1
+            sender: {name: users/111, displayName: Ann, type: HUMAN}
+            createTime: "2024-05-02T10:00:00Z"
+            text: Design review
+            thread: {name: spaces/AAA/threads/T1}
+            space: {name: spaces/AAA}
+            attachment:
+              - name: spaces/AAA/messages/M1/attachments/ATT1
+                contentName: notes.txt
+                contentType: text/plain
+                attachmentDataRef: {resourceName: spaces/AAA/attachments/ATT1}
+                source: UPLOADED_CONTENT
+            emojiReactionSummaries:
+              - {emoji: {unicode: "\U0001F44D"}, reactionCount: 1}
+          - name: spaces/AAA/messages/M2
+            sender: {name: users/222, displayName: Bob, type: HUMAN}
+            createTime: "2024-05-02T10:05:00Z"
+            text: Looks good
+            thread: {name: spaces/AAA/threads/T1}
+            threadReply: true
+            space: {name: spaces/AAA}
+        nextPageToken: n2
+  - request:
+      method: GET
+      url: https://admin.googleapis.com/admin/directory/v1/users/111
+      query: {fields: primaryEmail}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {primaryEmail: Ann@example.com}
+  - request:
+      method: GET
+      url: https://admin.googleapis.com/admin/directory/v1/users/222
+      query: {fields: primaryEmail}
+      headers: *auth
+    response:
+      status: 404
+      headers: *json
+      json:
+        error: {code: 404, message: Resource Not Found, errors: [{reason: notFound, message: Resource Not Found}]}
+
+  # 6. page 2
+  - request:
+      method: GET
+      url: https://chat.googleapis.com/v1/spaces/AAA/messages
+      query: {orderBy: createTime asc, pageSize: "2", pageToken: n2}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        messages:
+          - name: spaces/AAA/messages/M3
+            sender: {name: users/111, displayName: Ann, type: HUMAN}
+            createTime: "2024-05-02T11:00:00Z"
+            text: Next topic
+            thread: {name: spaces/AAA/threads/T2}
+
+  # 7. the direct-message space has no messages
+  - request:
+      method: GET
+      url: https://chat.googleapis.com/v1/spaces/DM1/messages
+      query: {orderBy: createTime asc, pageSize: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {}
+
+  # 8. media.download of the uploaded attachment
+  - request:
+      method: GET
+      url: https://chat.googleapis.com/v1/media/spaces/AAA/attachments/ATT1
+      query: {alt: media}
+      headers: *auth
+    response:
+      status: 200
+      headers: {Content-Type: text/plain}
+      text: |
+        quarterly report
+
+  # 9. destination: an import-mode space with the source creation time
+  - request:
+      method: POST
+      url: https://chat.googleapis.com/v1/spaces
+      headers: *auth
+      json: {displayName: Eng, spaceType: SPACE, importMode: true, createTime: "2024-05-01T08:00:00Z"}
+    response:
+      status: 200
+      headers: *json
+      json: {name: spaces/IMP, displayName: Eng, spaceType: SPACE, importMode: true}
+
+  # 10. media.upload of the message's attachment
+  - request:
+      method: POST
+      url: https://chat.googleapis.com/upload/v1/spaces/IMP/attachments:upload
+      query: {uploadType: multipart}
+      headers: *auth
+      multipart:
+        metadata: {filename: notes.txt}
+        media_type: application/octet-stream
+        media_size: 17
+        media_sha256: 8a3c67892f82af22b58377b8e85bb41899053788d3aa3b81d2e6b4580e917c29
+    response:
+      status: 200
+      headers: *json
+      json:
+        attachmentDataRef: {resourceName: spaces/IMP/attachments/UP1, attachmentUploadToken: tok-up-1}
+
+  # 11. the thread's first message, as its mapped author, with the original createTime
+  - request:
+      method: POST
+      url: https://chat.googleapis.com/v1/spaces/IMP/messages
+      headers: *auth
+      json:
+        text: Design review
+        createTime: "2024-05-02T10:00:00Z"
+        attachment:
+          - contentName: notes.txt
+            contentType: application/octet-stream
+            attachmentDataRef: {resourceName: spaces/IMP/attachments/UP1, attachmentUploadToken: tok-up-1}
+    response:
+      status: 200
+      headers: *json
+      json:
+        name: spaces/IMP/messages/X1
+        createTime: "2024-05-02T10:00:00Z"
+        thread: {name: spaces/IMP/threads/TH1}
+
+  # 12. the reply, in the same thread, as the fallback account
+  - request:
+      method: POST
+      url: https://chat.googleapis.com/v1/spaces/IMP/messages
+      query: {messageReplyOption: REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD}
+      headers: *auth
+      json:
+        text: "Originally posted by Bob\n\nLooks good"
+        createTime: "2024-05-02T10:05:00Z"
+        thread: {name: spaces/IMP/threads/TH1}
+    response:
+      status: 200
+      headers: *json
+      json:
+        name: spaces/IMP/messages/X2
+        thread: {name: spaces/IMP/threads/TH1}
+
+  # 13. spaces.completeImport
+  - request:
+      method: POST
+      url: https://chat.googleapis.com/v1/spaces/IMP:completeImport
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        space: {name: spaces/IMP, displayName: Eng, importMode: false}

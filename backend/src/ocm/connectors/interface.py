@@ -1,0 +1,76 @@
+"""The Connector interface (Req 1.1), re-exported from ``ocm-connector-sdk`` (Req 4.1).
+
+The canonical definition lives in :mod:`ocm_connector_sdk.interface`, so community plugins
+and built-in connectors subclass the same :class:`Connector` and share the same metadata and
+error types. Platform code keeps importing from ``ocm.connectors.interface``.
+"""
+
+from __future__ import annotations
+
+from ocm_connector_sdk.interface import (
+    INTERFACE_VERSION,
+    AuthContext,
+    AuthExpiredError,
+    AuthRefreshError,
+    Capability,
+    CapabilityNotSupportedError,
+    Change,
+    ChangeKind,
+    ConflictPolicy,
+    Connector,
+    ConnectorError,
+    ConnectorKind,
+    DestRef,
+    DirectoryEntry,
+    DirectoryKind,
+    ItemMeta,
+    ItemNotFoundError,
+    ItemType,
+    Permission,
+    PermissionOutcome,
+    PermissionResult,
+    PrincipalType,
+    ProviderLimits,
+    RateLimitedError,
+    Scope,
+    TokenSet,
+    TransientConnectorError,
+    VersionMeta,
+    WriteAction,
+    WriteOptions,
+    WriteResult,
+)
+
+__all__ = [
+    "INTERFACE_VERSION",
+    "AuthContext",
+    "AuthExpiredError",
+    "AuthRefreshError",
+    "Capability",
+    "CapabilityNotSupportedError",
+    "Change",
+    "ChangeKind",
+    "ConflictPolicy",
+    "Connector",
+    "ConnectorError",
+    "ConnectorKind",
+    "DestRef",
+    "DirectoryEntry",
+    "DirectoryKind",
+    "ItemMeta",
+    "ItemNotFoundError",
+    "ItemType",
+    "Permission",
+    "PermissionOutcome",
+    "PermissionResult",
+    "PrincipalType",
+    "ProviderLimits",
+    "RateLimitedError",
+    "Scope",
+    "TokenSet",
+    "TransientConnectorError",
+    "VersionMeta",
+    "WriteAction",
+    "WriteOptions",
+    "WriteResult",
+]

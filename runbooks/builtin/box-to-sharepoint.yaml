@@ -1,0 +1,32 @@
+# Built-in Runbook (Req 22.4). Replace the connectorRef names with your connectors.
+apiVersion: ocm/v1
+kind: Runbook
+metadata:
+  name: box-to-sharepoint
+  version: 1
+  description: Box -> SharePoint (folders, versions, metadata and permissions)
+spec:
+  kind: storage
+  source:
+    connectorRef: box-prod
+    scope:
+      users: all
+  destination:
+    connectorRef: sharepoint-prod
+  mappings:
+    users:
+      strategy: [email, ai]
+    roles: default
+  batches:
+    strategy: by-owner
+    targetSizeGB: 50
+  options:
+    versions: true
+    metadataColumns: true
+    externalSharing: false
+    notifications: false
+    selfHealing: true
+    adaptiveThroughput: true
+  schedule:
+    tz: UTC
+    deltas: "0 1 * * *"

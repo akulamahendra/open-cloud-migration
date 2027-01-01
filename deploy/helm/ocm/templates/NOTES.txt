@@ -1,0 +1,15 @@
+Open Cloud Migration {{ .Chart.AppVersion }} is installed as release {{ .Release.Name }}.
+
+The API pod applies pending schema migrations before it starts, and reports ready on
+/readyz once PostgreSQL (at the schema head) and Redis answer.
+
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "ocm.fullname" . }}-api
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "ocm.fullname" . }}-api {{ .Values.api.service.port }}:{{ .Values.api.service.port }}
+
+Scale workers without touching the API:
+
+  helm upgrade {{ .Release.Name }} <chart> --reuse-values --set worker.replicas=4
+
+Generated secrets are in the Secret {{ include "ocm.secretName" . }}. Helm does not manage
+it, so `helm uninstall` keeps it. Back it up: without it the database and stored
+credentials cannot be read.

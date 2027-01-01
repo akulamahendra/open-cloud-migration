@@ -1,0 +1,114 @@
+# Default values for the ocm chart. Install with one command (Req 27.2):
+#   helm install ocm deploy/helm/ocm
+
+image:
+  # Published by the Release workflow; override for a private registry.
+  repository: ghcr.io/akulamahendra/ocm-backend
+  tag: ""          # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Kubernetes Secret that the bootstrap Job creates (or completes) with the generated
+# secrets. Defaults to "<release fullname>-secrets". It is not managed by Helm, so it
+# survives `helm uninstall`; deleting it makes the database and credentials unreadable.
+secrets:
+  name: ""
+
+# Extra OCM_ environment variables for api, worker, and beat (Req 27.3).
+env: {}
+
+api:
+  replicas: 1
+  port: 8000
+  # Seconds the migration init container waits for PostgreSQL to accept connections.
+  migrationWaitSeconds: 300
+  service:
+    type: ClusterIP
+    port: 8000
+  resources: {}
+
+# Celery workers scale independently of the API (Req 27.9).
+worker:
+  replicas: 1
+  concurrency: 4
+  resources: {}
+
+# Exactly one beat replica runs; it owns the schedule and runs the backups.
+beat:
+  resources: {}
+
+# Encrypted PostgreSQL backups (Req 14.4, 27.7), stored on a PersistentVolumeClaim
+# mounted only by the beat pod. They are encrypted with a key derived from the KEK in
+# the secrets Secret; keep a copy of that Secret, or backups cannot be restored.
+# Restore (Req 27.8):
+#   kubectl scale deploy/<fullname>-api deploy/<fullname>-worker --replicas=0
+#   kubectl exec deploy/<fullname>-beat -- python -m ocm.backup restore <id> --yes
+backup:
+  enabled: true
+  schedule: "0 3 * * *"   # five-field cron, UTC; daily at 03:00
+  retain: 7
+  # Use an existing PVC instead of creating one.
+  existingClaim: ""
+  storage: 20Gi
+  storageClassName: ""
+
+bootstrap:
+  # Seconds before a finished bootstrap Job is deleted.
+  ttlSecondsAfterFinished: 600
+  resources: {}
+
+postgresql:
+  # Set enabled=false and url to use an external PostgreSQL. Put the password in the
+  # "postgres_password" key of the secrets Secret, not in the URL.
+  enabled: true
+  url: ""
+  image: postgres:16-alpine
+  database: ocm
+  user: ocm
+  storage: 10Gi
+  storageClassName: ""
+  resources: {}
+
+redis:
+  enabled: true
+  url: ""
+  image: redis:7-alpine
+  storage: 2Gi
+  storageClassName: ""
+  resources: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Non-empty pools isolate workload queues. The main worker handles control tasks.
+pools: {}
+highAvailability: false
+alerts: false
+
+frontend:
+  enabled: true
+  image: ghcr.io/akulamahendra/ocm-frontend:0.1.0
+  replicas: 2
+
+# An existing read-only PVC with per-tenant SQL/MongoDB connection files.
+databaseEndpointsClaim: ""
+
+# Restrict PostgreSQL and Redis to this release's pods (needs a NetworkPolicy controller).
+networkPolicy:
+  enabled: true
+

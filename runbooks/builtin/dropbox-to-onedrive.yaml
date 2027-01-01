@@ -1,0 +1,32 @@
+# Built-in Runbook (Req 22.4). Replace the connectorRef names with your connectors.
+apiVersion: ocm/v1
+kind: Runbook
+metadata:
+  name: dropbox-to-onedrive
+  version: 1
+  description: Dropbox -> OneDrive (team members' files, versions and sharing)
+spec:
+  kind: storage
+  source:
+    connectorRef: dropbox-prod
+    scope:
+      users: all
+  destination:
+    connectorRef: onedrive-prod
+  mappings:
+    users:
+      strategy: [email, ai]
+    roles: default
+  batches:
+    strategy: by-owner
+    targetSizeGB: 50
+  options:
+    conversion: office
+    versions: true
+    externalSharing: false
+    notifications: false
+    selfHealing: true
+    adaptiveThroughput: true
+  schedule:
+    tz: UTC
+    deltas: "0 1 * * *"

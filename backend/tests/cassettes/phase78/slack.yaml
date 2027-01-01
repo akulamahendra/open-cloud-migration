@@ -1,0 +1,203 @@
+# Hand-authored cassette modeled on documented Slack Web API responses (oauth.v2.access,
+# users.list, conversations.list/history/replies, private file downloads). Replayed by
+# tests/test_mail_chat_cassettes.py::test_slack_cassette_replay.
+scenario: >-
+  Slack workspace as a source: OAuth v2 code exchange, users, two pages of conversations
+  (public channel, DM, private channel), channel history with a thread parent (reactions and
+  a file) and a join message, the thread's replies, DM and private history, the file
+  download from files.slack.com, and one message re-read through conversations.replies when
+  it is not cached.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; charset=utf-8
+  conversation_types: &types public_channel,private_channel,mpim,im
+interactions:
+  # 1. oauth.v2.access
+  - request:
+      method: POST
+      url: https://slack.com/api/oauth.v2.access
+      form:
+        client_id: REDACTED_CLIENT_ID
+        client_secret: REDACTED_CLIENT_SECRET
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        access_token: REDACTED_ACCESS_TOKEN
+        token_type: bot
+        scope: channels:history,channels:read,groups:history,groups:read,im:history,im:read,users:read,users:read.email,files:read
+        bot_user_id: UBOT
+        app_id: A0001
+        team: {id: T0001, name: Acme}
+
+  # 2. users.list
+  - request:
+      method: GET
+      url: https://slack.com/api/users.list
+      query: {limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        members:
+          - {id: U1, name: ann, real_name: Ann Lee, profile: {real_name: Ann Lee, email: Ann@acme.example}}
+          - {id: U2, name: bob, profile: {real_name: "", display_name: bobby, email: bob@acme.example}}
+        response_metadata: {next_cursor: ""}
+
+  # 3-4. conversations.list, two pages
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.list
+      query: {types: *types, exclude_archived: "false", limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        channels:
+          - {id: C1, name: general, is_channel: true, is_private: false, created: 1704067200}
+          - {id: D1, is_im: true, user: U2, created: 1704153600}
+        response_metadata: {next_cursor: "dGVhbTpDMDYx"}
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.list
+      query: {types: *types, exclude_archived: "false", limit: "2", cursor: "dGVhbTpDMDYx"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        channels:
+          - {id: G1, name: secret-plans, is_channel: true, is_private: true, created: 1704240000}
+        response_metadata: {next_cursor: ""}
+
+  # 5-6. general: history (newest first), then the thread's replies
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.history
+      query: {channel: C1, limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        messages:
+          - type: message
+            user: U1
+            text: Thanks <@U2>
+            ts: "1735725600.000200"
+            thread_ts: "1735725600.000200"
+            reply_count: 1
+            reactions: [{name: tada, users: [U2], count: 1}]
+            files:
+              - {id: F1, name: report.txt, mimetype: text/plain, size: 17, url_private_download: "https://files.slack.com/files-pri/T0001-F1/download/report.txt"}
+          - {type: message, subtype: channel_join, user: U2, text: "<@U2> has joined the channel", ts: "1735722000.000100"}
+        has_more: false
+        response_metadata: {next_cursor: ""}
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.replies
+      query: {channel: C1, ts: "1735725600.000200", limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        messages:
+          - {type: message, user: U1, text: Thanks <@U2>, ts: "1735725600.000200", thread_ts: "1735725600.000200", reply_count: 1}
+          - {type: message, user: U2, text: "You're welcome", ts: "1735729200.000300", thread_ts: "1735725600.000200", parent_user_id: U1}
+        has_more: false
+
+  # 7-8. DM and private channel history
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.history
+      query: {channel: D1, limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        messages:
+          - {type: message, user: U2, text: ping, ts: "1735812000.000100"}
+        has_more: false
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.history
+      query: {channel: G1, limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {ok: true, messages: [], has_more: false}
+
+  # 9. file download with the bearer token
+  - request:
+      method: GET
+      url: https://files.slack.com/files-pri/T0001-F1/download/report.txt
+      headers: *auth
+    response:
+      status: 200
+      headers: {Content-Type: text/plain}
+      text: |
+        quarterly report
+
+  # 10-11. a reply not in the cache: conversations.replies bounded to its ts, then users
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.replies
+      query:
+        channel: C1
+        ts: "1735725600.000200"
+        latest: "1735729200.000300"
+        oldest: "1735729200.000300"
+        inclusive: "true"
+        limit: "1"
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        messages:
+          - {type: message, user: U1, text: Thanks <@U2>, ts: "1735725600.000200", thread_ts: "1735725600.000200"}
+          - {type: message, user: U2, text: "You're welcome", ts: "1735729200.000300", thread_ts: "1735725600.000200"}
+  - request:
+      method: GET
+      url: https://slack.com/api/users.list
+      query: {limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        ok: true
+        members:
+          - {id: U1, name: ann, profile: {real_name: Ann Lee, email: Ann@acme.example}}
+          - {id: U2, name: bob, profile: {display_name: bobby, email: bob@acme.example}}
+        response_metadata: {next_cursor: ""}
+
+  # 12. an error reported in the body: channel_not_found
+  - request:
+      method: GET
+      url: https://slack.com/api/conversations.history
+      query: {channel: CGONE, limit: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json: {ok: false, error: channel_not_found}

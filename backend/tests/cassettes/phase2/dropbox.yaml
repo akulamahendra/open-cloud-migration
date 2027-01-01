@@ -1,0 +1,401 @@
+# Hand-authored cassette modeled on documented Dropbox API v2 responses for a team account
+# with team space (users/get_current_account root_info, files/*, sharing/*).
+# Replayed by tests/test_connector_cassettes_phase2.py::test_dropbox_cassette_replay.
+# Tokens are REDACTED_* placeholders.
+scenario: >-
+  Dropbox team space: OAuth code exchange, root namespace discovery (without
+  Dropbox-API-Path-Root), then every call rooted at the team space: latest cursor, paginated
+  list_folder, download, files/upload, an upload session (start, append_v2, finish), file
+  member and team link, revisions, list_folder/continue, and deleting the two uploads.
+params:
+  redirect_uri: http://localhost:8000/api/v1/oauth/callback
+  share_with: bob@example.com
+  share_domain: example.com
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  team: &team
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+    Dropbox-API-Path-Root: '{".tag":"root","root":"3235641"}'
+  json_headers: &json
+    Content-Type: application/json
+  list_args: &list_args
+    path: ""
+    recursive: false
+    include_deleted: false
+    include_mounted_folders: true
+    include_non_downloadable_files: true
+    limit: 2
+  projects: &projects
+    .tag: folder
+    name: Projects
+    path_lower: /projects
+    path_display: /Projects
+    id: id:a4ayc_80_OEAAAAAAAAAXw
+    shared_folder_id: "84528192421"
+    sharing_info: {read_only: false, shared_folder_id: "84528192421", traverse_only: false, no_access: false}
+  notes: &notes
+    .tag: file
+    name: notes.txt
+    path_lower: /notes.txt
+    path_display: /notes.txt
+    id: id:a4ayc_80_OEAAAAAAAAAYZ
+    client_modified: "2023-05-20T13:02:44Z"
+    server_modified: "2023-05-20T13:02:45Z"
+    rev: a1c10ce0dd78
+    size: 78
+    is_downloadable: true
+    content_hash: bfeeb7f34d78f3ae10f4b17636a06ddd822d2b628c0541440563e927a6b1c97c
+  paper: &paper
+    .tag: file
+    name: Paper doc.paper
+    path_lower: /paper doc.paper
+    path_display: /Paper doc.paper
+    id: id:a4ayc_80_OEAAAAAAAAAYP
+    client_modified: "2023-02-01T10:00:00Z"
+    server_modified: "2023-02-01T10:00:00Z"
+    rev: a1c10ce0dd60
+    size: 1024
+    is_downloadable: false
+    export_info: {export_as: html, export_options: [html, markdown]}
+  plan: &plan
+    .tag: file
+    name: plan.pdf
+    path_lower: /projects/plan.pdf
+    path_display: /Projects/plan.pdf
+    id: id:a4ayc_80_OEAAAAAAAAAYc
+    client_modified: "2023-03-14T16:20:00Z"
+    server_modified: "2023-03-14T16:20:01Z"
+    rev: 015f9a2b3c4d00000000000a1
+    size: 20480
+    is_downloadable: true
+    parent_shared_folder_id: "84528192421"
+    sharing_info: {read_only: false, parent_shared_folder_id: "84528192421", modified_by: dbid:AAH4f99T0taONIb-OurWxbNQ6ywGRopQngc}
+    content_hash: 2c1e0b9a8f7e6d5c4b3a29180716f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4
+  small: &small
+    .tag: file
+    name: ocm-cassette-small.txt
+    path_lower: /ocm-cassette-small.txt
+    path_display: /ocm-cassette-small.txt
+    id: id:a4ayc_80_OEAAAAAAAAAYa
+    client_modified: "2023-06-07T08:09:10Z"
+    server_modified: "2024-01-02T03:04:06Z"
+    rev: a1c10ce0dd80
+    size: 33
+    is_downloadable: true
+    content_hash: 278e91523a1b53c2e901727145797853b5012a409e5548c7affd2eb2ff5114e5
+  large: &large
+    .tag: file
+    name: ocm-cassette-large.bin
+    path_lower: /ocm-cassette-large.bin
+    path_display: /ocm-cassette-large.bin
+    id: id:a4ayc_80_OEAAAAAAAAAYb
+    client_modified: "2023-07-08T09:10:11Z"
+    server_modified: "2024-01-02T03:04:09Z"
+    rev: a1c10ce0dd81
+    size: 8491008
+    is_downloadable: true
+    content_hash: 94161ff2a769783cb42f132cc8998479a8fa9031cfe00c3660ba28aafcd8b899
+  not_found: &not_found
+    status: 409
+    headers: *json
+    json:
+      error_summary: path/not_found/..
+      error:
+        .tag: path
+        path: {.tag: not_found}
+interactions:
+  # 1. OAuth 2.0 authorization-code exchange (offline access returns a refresh token)
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/oauth2/token
+      form:
+        client_id: REDACTED_CLIENT_ID
+        grant_type: authorization_code
+        code: REDACTED_AUTH_CODE
+        redirect_uri: http://localhost:8000/api/v1/oauth/callback
+        client_secret: REDACTED_CLIENT_SECRET
+    response:
+      status: 200
+      headers: *json
+      json:
+        access_token: REDACTED_ACCESS_TOKEN
+        token_type: bearer
+        expires_in: 14400
+        refresh_token: REDACTED_REFRESH_TOKEN
+        scope: account_info.read files.content.read files.content.write files.metadata.read sharing.read sharing.write
+        uid: "12345"
+        account_id: dbid:AAH4f99T0taONIb-OurWxbNQ6ywGRopQngc
+        team_id: dbtid:AAFdgehTzw7WlXhZJsbGCLePe8RvQGYDr-I
+
+  # 2. team space root namespace (this call goes without Dropbox-API-Path-Root)
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/users/get_current_account
+      headers: *auth
+      json: null
+    response:
+      status: 200
+      headers: *json
+      json:
+        account_id: dbid:AAH4f99T0taONIb-OurWxbNQ6ywGRopQngc
+        name: {given_name: Adele, surname: Vance, familiar_name: Adele, display_name: Adele Vance, abbreviated_name: AV}
+        email: adele@example.com
+        email_verified: true
+        disabled: false
+        country: US
+        locale: en
+        account_type: {.tag: business}
+        is_paired: false
+        team:
+          id: dbtid:AAFdgehTzw7WlXhZJsbGCLePe8RvQGYDr-I
+          name: Example Inc.
+        team_member_id: dbmid:AAHhy7WsR0x-u4ZCqiDl5Fz5zvuL3kmspwU
+        root_info: {.tag: team, root_namespace_id: "3235641", home_namespace_id: "3235642", home_path: /Adele Vance}
+
+  # 3. a cursor for "now", over the whole team space
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/list_folder/get_latest_cursor
+      headers: *team
+      json:
+        path: ""
+        recursive: true
+        include_deleted: true
+        include_mounted_folders: true
+        include_non_downloadable_files: true
+        limit: 2
+    response:
+      status: 200
+      headers: *json
+      json: {cursor: AAGvTeamCursorLatest0001}
+
+  # 4-6. enumerate: the root in two pages (limit 2), then the Projects team folder
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/list_folder
+      headers: *team
+      json: *list_args
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries: [*projects, *notes]
+        cursor: AAEnumRootPage0001
+        has_more: true
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/list_folder/continue
+      headers: *team
+      json: {cursor: AAEnumRootPage0001}
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries: [*paper]
+        cursor: AAEnumRootPage0002
+        has_more: false
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/list_folder
+      headers: *team
+      json:
+        <<: *list_args
+        path: id:a4ayc_80_OEAAAAAAAAAXw
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries: [*plan]
+        cursor: AAEnumProjects0001
+        has_more: false
+
+  # 7. read notes.txt (arguments in Dropbox-API-Arg)
+  - request:
+      method: POST
+      url: https://content.dropboxapi.com/2/files/download
+      headers:
+        <<: *team
+        Dropbox-API-Arg: '{"path":"id:a4ayc_80_OEAAAAAAAAAYZ"}'
+    response:
+      status: 200
+      headers: {Content-Type: application/octet-stream}
+      text: |
+        Quarterly planning notes
+        - migrate shared drives first
+        - keep version history
+
+  # 8-9. small upload: name lookup (409 not_found), then files/upload with client_modified
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/get_metadata
+      headers: *team
+      json: {path: /ocm-cassette-small.txt}
+    response: *not_found
+  - request:
+      method: POST
+      url: https://content.dropboxapi.com/2/files/upload
+      headers:
+        <<: *team
+        Content-Type: application/octet-stream
+        Dropbox-API-Arg: '{"path":"/ocm-cassette-small.txt","mode":"overwrite","autorename":false,"mute":true,"strict_conflict":false,"client_modified":"2023-06-07T08:09:10Z"}'
+      body_size: 33
+      body_sha256: 20b47e7c4f0e1e64f509dabfe6cba5a6bd9f220970fd45159c3982bc21ea1ee4
+    response:
+      status: 200
+      headers: *json
+      json: *small
+
+  # 10-13. upload session: name lookup, start with the first 4 MiB, append_v2 the next 4 MiB,
+  # and finish with the last 100 KiB and the commit
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/get_metadata
+      headers: *team
+      json: {path: /ocm-cassette-large.bin}
+    response: *not_found
+  - request:
+      method: POST
+      url: https://content.dropboxapi.com/2/files/upload_session/start
+      headers:
+        <<: *team
+        Content-Type: application/octet-stream
+        Dropbox-API-Arg: '{"close":false}'
+      body_size: 4194304
+      body_sha256: a117210941a0b00dcb2d8577e680d84b6fa0eaf760d2afc654c953b9859d54fa
+    response:
+      status: 200
+      headers: *json
+      json: {session_id: 1234faaf0678bcde}
+  - request:
+      method: POST
+      url: https://content.dropboxapi.com/2/files/upload_session/append_v2
+      headers:
+        <<: *team
+        Content-Type: application/octet-stream
+        Dropbox-API-Arg: '{"cursor":{"session_id":"1234faaf0678bcde","offset":4194304},"close":false}'
+      body_size: 4194304
+      body_sha256: 9889e2ef8bd7d8fea5ef99243b7784ecd8deaf613bdb7a6c0b3ac56f23078303
+    response:
+      status: 200
+      headers: *json
+      json: null
+  - request:
+      method: POST
+      url: https://content.dropboxapi.com/2/files/upload_session/finish
+      headers:
+        <<: *team
+        Content-Type: application/octet-stream
+        Dropbox-API-Arg: '{"cursor":{"session_id":"1234faaf0678bcde","offset":8388608},"commit":{"path":"/ocm-cassette-large.bin","mode":"overwrite","autorename":false,"mute":true,"strict_conflict":false,"client_modified":"2023-07-08T09:10:11Z"}}'
+      body_size: 102400
+      body_sha256: 44dd2343bc00bfc21ea89777d42166e2a0844af9cba58e25c91633a03a9e7c57
+    response:
+      status: 200
+      headers: *json
+      json: *large
+
+  # 14-16. permissions on the small upload: metadata, a file member (quiet), and a team link
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/get_metadata
+      headers: *team
+      json: {path: id:a4ayc_80_OEAAAAAAAAAYa}
+    response:
+      status: 200
+      headers: *json
+      json: *small
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/sharing/add_file_member
+      headers: *team
+      json:
+        file: id:a4ayc_80_OEAAAAAAAAAYa
+        members: [{.tag: email, email: bob@example.com}]
+        quiet: true
+        access_level: viewer
+        add_message_as_comment: false
+    response:
+      status: 200
+      headers: *json
+      json:
+        - member: {.tag: email, email: bob@example.com}
+          result: {.tag: success}
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings
+      headers: *team
+      json:
+        path: id:a4ayc_80_OEAAAAAAAAAYa
+        settings: {audience: team, access: viewer}
+    response:
+      status: 200
+      headers: *json
+      json:
+        .tag: file
+        url: https://www.dropbox.com/scl/fi/ab12cd34ef56/ocm-cassette-small.txt?rlkey=k1&dl=0
+        name: ocm-cassette-small.txt
+        id: id:a4ayc_80_OEAAAAAAAAAYa
+        path_lower: /ocm-cassette-small.txt
+        link_permissions:
+          resolved_visibility: {.tag: team_only}
+          can_revoke: true
+        team_member_info:
+          team_info: {id: dbtid:AAFdgehTzw7WlXhZJsbGCLePe8RvQGYDr-I, name: Example Inc.}
+          display_name: Adele Vance
+
+  # 17. revisions of notes.txt, newest (current) first
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/list_revisions
+      headers: *team
+      json: {path: id:a4ayc_80_OEAAAAAAAAAYZ, mode: id, limit: 100}
+    response:
+      status: 200
+      headers: *json
+      json:
+        is_deleted: false
+        entries:
+          - <<: *notes
+          - <<: *notes
+            client_modified: "2023-04-11T09:30:00Z"
+            server_modified: "2023-04-11T09:30:00Z"
+            rev: a1c10ce0dd77
+            size: 61
+            content_hash: 6b1e9c1f2a3d4c5b6a7980f1e2d3c4b5a69788f9e0d1c2b3a4958677a8b9c0d1
+
+  # 18. changes after the latest cursor: the two uploads and a deleted file
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/list_folder/continue
+      headers: *team
+      json: {cursor: AAGvTeamCursorLatest0001}
+    response:
+      status: 200
+      headers: *json
+      json:
+        entries:
+          - *small
+          - *large
+          - {.tag: deleted, name: plan.pdf, path_lower: /projects/plan.pdf, path_display: /Projects/plan.pdf}
+        cursor: AAGvTeamCursorAfterUploads2
+        has_more: false
+
+  # 19-20. clean up: delete both uploads
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/delete_v2
+      headers: *team
+      json: {path: id:a4ayc_80_OEAAAAAAAAAYa}
+    response:
+      status: 200
+      headers: *json
+      json: {metadata: *small}
+  - request:
+      method: POST
+      url: https://api.dropboxapi.com/2/files/delete_v2
+      headers: *team
+      json: {path: id:a4ayc_80_OEAAAAAAAAAYb}
+    response:
+      status: 200
+      headers: *json
+      json: {metadata: *large}

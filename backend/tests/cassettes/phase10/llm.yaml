@@ -1,0 +1,67 @@
+# Recorded LLM_Provider responses (API keys and ids scrubbed). Replayed by
+# tests/test_ai_providers.py through httpx.MockTransport; no test calls a live provider.
+ollama:
+  - request: {method: GET, path: /api/tags}
+    response:
+      status: 200
+      body:
+        models:
+          - {name: "llama3.1:latest", model: "llama3.1:latest", size: 4920753328}
+  - request: {method: POST, path: /api/chat}
+    response:
+      status: 200
+      body:
+        model: llama3.1
+        created_at: "2027-01-02T09:00:00.000000Z"
+        message:
+          role: assistant
+          content: '{"proposals":[{"source_id":"u1","dest_id":"d1","confidence":0.92}]}'
+        done_reason: stop
+        done: true
+        total_duration: 1843000000
+        eval_count: 31
+openai:
+  - request: {method: GET, path: /v1/models}
+    response:
+      status: 200
+      body:
+        object: list
+        data:
+          - {id: gpt-4o-mini, object: model, owned_by: system}
+  - request: {method: POST, path: /v1/chat/completions}
+    response:
+      status: 200
+      body:
+        id: chatcmpl-SCRUBBED
+        object: chat.completion
+        created: 1798880400
+        model: gpt-4o-mini-2024-07-18
+        choices:
+          - index: 0
+            message:
+              role: assistant
+              content: '{"proposals":[{"source_id":"u1","dest_id":"d1","confidence":0.88}]}'
+              refusal: null
+            finish_reason: stop
+        usage: {prompt_tokens: 412, completion_tokens: 27, total_tokens: 439}
+anthropic:
+  - request: {method: GET, path: /v1/models}
+    response:
+      status: 200
+      body:
+        data:
+          - {id: claude-3-5-haiku-20241022, type: model, display_name: Claude Haiku 3.5}
+        has_more: false
+  - request: {method: POST, path: /v1/messages}
+    response:
+      status: 200
+      body:
+        id: msg_SCRUBBED
+        type: message
+        role: assistant
+        model: claude-3-5-haiku-20241022
+        content:
+          - type: text
+            text: "```json\n{\"proposals\":[{\"source_id\":\"u1\",\"dest_id\":\"d1\",\"confidence\":0.9}]}\n```"
+        stop_reason: end_turn
+        usage: {input_tokens: 455, output_tokens: 33}

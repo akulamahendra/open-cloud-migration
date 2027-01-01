@@ -1,0 +1,137 @@
+# Hand-authored cassette modeled on documented Microsoft Graph v1.0 responses:
+# servicePrincipals (preferredSingleSignOnMode), users with assignedLicenses and
+# signInActivity, oauth2PermissionGrants, subscribedSkus, user: assignLicense, and
+# PATCH user (accountEnabled). Replayed by
+# tests/test_saas_cassettes.py::test_entra_cassette_replay.
+scenario: >-
+  Microsoft Entra ID tenant contoso as read by the SaaS_Manager: two pages of service
+  principals (a SAML app, a plain app, an OIDC app), two pages of users with license
+  assignments and sign-in activity (one recent, one old, one never), OAuth grants (tenant-wide
+  consent for one app, one user's consent for another) and the subscribed SKUs. Then the
+  offboarding of megan@contoso.com: her E3 license is removed and her account is disabled.
+params:
+  page_size: "2"
+  offboard_user: megan@contoso.com
+x-anchors:
+  auth: &auth
+    Authorization: Bearer REDACTED_ACCESS_TOKEN
+  json_headers: &json
+    Content-Type: application/json; odata.metadata=minimal
+interactions:
+  # 1. service principals, page 1
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/servicePrincipals
+      query: {$select: "id,appId,displayName,preferredSingleSignOnMode", $top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: sp-sf, appId: app-salesforce, displayName: Salesforce, preferredSingleSignOnMode: saml}
+          - {id: sp-notes, appId: app-notes, displayName: Contoso Notes, preferredSingleSignOnMode: null}
+        "@odata.nextLink": "https://graph.microsoft.com/v1.0/servicePrincipals?$select=id,appId,displayName,preferredSingleSignOnMode&$top=2&$skiptoken=sp2"
+
+  # 2. service principals, page 2 (the nextLink)
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/servicePrincipals
+      query: {$select: "id,appId,displayName,preferredSingleSignOnMode", $top: "2", $skiptoken: sp2}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: sp-zoom, appId: app-zoom, displayName: Zoom, preferredSingleSignOnMode: oidc}
+
+  # 3. users with licenses and sign-in activity, page 1
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users
+      query: {$select: "id,userPrincipalName,assignedLicenses,signInActivity", $top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - id: u-adele
+            userPrincipalName: Adele@contoso.com
+            assignedLicenses: [{disabledPlans: [], skuId: sku-e5}]
+            signInActivity:
+              lastSignInDateTime: "2026-05-20T08:30:00Z"
+              lastNonInteractiveSignInDateTime: "2026-05-29T10:00:00Z"
+              lastSuccessfulSignInDateTime: "2026-05-20T08:30:00Z"
+          - id: u-alex
+            userPrincipalName: alex@contoso.com
+            assignedLicenses: [{disabledPlans: [], skuId: sku-e3}]
+            signInActivity:
+              lastSignInDateTime: "2025-11-02T09:00:00Z"
+              lastNonInteractiveSignInDateTime: "2026-01-10T07:15:00Z"
+              lastSuccessfulSignInDateTime: null
+        "@odata.nextLink": "https://graph.microsoft.com/v1.0/users?$select=id,userPrincipalName,assignedLicenses,signInActivity&$top=2&$skiptoken=u2"
+
+  # 4. users, page 2: a user who never signed in
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/users
+      query: {$select: "id,userPrincipalName,assignedLicenses,signInActivity", $top: "2", $skiptoken: u2}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - id: u-megan
+            userPrincipalName: megan@contoso.com
+            assignedLicenses: [{disabledPlans: [], skuId: sku-e3}]
+            signInActivity: null
+
+  # 5. delegated permission grants
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/oauth2PermissionGrants
+      query: {$top: "2"}
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {id: g1, clientId: sp-notes, consentType: AllPrincipals, principalId: null, resourceId: sp-graph, scope: "User.Read Mail.Read"}
+          - {id: g2, clientId: sp-zoom, consentType: Principal, principalId: u-adele, resourceId: sp-graph, scope: " User.Read Calendars.ReadWrite "}
+
+  # 6. subscribed SKUs
+  - request:
+      method: GET
+      url: https://graph.microsoft.com/v1.0/subscribedSkus
+      headers: *auth
+    response:
+      status: 200
+      headers: *json
+      json:
+        value:
+          - {skuId: sku-e3, skuPartNumber: ENTERPRISEPACK, consumedUnits: 2, prepaidUnits: {enabled: 25}}
+          - {skuId: sku-e5, skuPartNumber: ENTERPRISEPREMIUM, consumedUnits: 1, prepaidUnits: {enabled: 5}}
+
+  # 7. offboarding: remove the user's licenses
+  - request:
+      method: POST
+      url: https://graph.microsoft.com/v1.0/users/megan@contoso.com/assignLicense
+      headers: *auth
+      json: {addLicenses: [], removeLicenses: [sku-e3]}
+    response:
+      status: 200
+      headers: *json
+      json: {id: u-megan, userPrincipalName: megan@contoso.com}
+
+  # 8. offboarding: block sign-in
+  - request:
+      method: PATCH
+      url: https://graph.microsoft.com/v1.0/users/megan@contoso.com
+      headers: *auth
+      json: {accountEnabled: false}
+    response:
+      status: 204

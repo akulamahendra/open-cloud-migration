@@ -1,0 +1,36 @@
+# Built-in Runbook (Req 22.4). Replace the connectorRef names with your connectors.
+apiVersion: ocm/v1
+kind: Runbook
+metadata:
+  name: m365-to-gws-full-tenant
+  version: 1
+  description: Microsoft 365 -> Google Workspace full tenant (OneDrive and SharePoint sites)
+spec:
+  kind: storage
+  source:
+    connectorRef: m365-prod
+    scope:
+      users: all
+      sites: all
+  destination:
+    connectorRef: gws-prod
+  mappings:
+    users:
+      strategy: [email, ai]
+    roles: default
+  batches:
+    strategy: by-owner
+    targetSizeGB: 50
+  options:
+    conversion: google
+    versions: true
+    externalSharing: false
+    notifications: false
+    selfHealing: true
+    adaptiveThroughput: true
+  concurrency:
+    min: 2
+    max: 16
+  schedule:
+    tz: UTC
+    deltas: "0 1 * * *"
