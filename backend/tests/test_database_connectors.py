@@ -1,3 +1,5 @@
+# SQLAlchemy's dialect constructors are untyped.
+# mypy: disable-error-code="no-untyped-call"
 """Database_Connectors integration tests (task 37.4, Req 29.1, 29.2, 29.4-29.7).
 
 Relational engines run against SQLite, which needs no server; DDL for PostgreSQL, MySQL and
@@ -44,7 +46,8 @@ PORTABLE = [
     sa.LargeBinary(),
     sa.Uuid(),
 ]
-DIALECTS = [postgresql.dialect(), mysql.dialect(), mssql.dialect(), sqlite.dialect()]
+MSSQL: sa.Dialect = mssql.dialect()
+DIALECTS = [postgresql.dialect(), mysql.dialect(), MSSQL, sqlite.dialect()]
 
 
 def _engine() -> sa.Engine:
@@ -284,7 +287,7 @@ def test_unbounded_types_are_bounded_for_mysql_and_sqlserver() -> None:
         # snapshot() swaps a tz-aware column for a naive one on MySQL; it must keep fsp=6.
         naive = TypeMapper.map_type(sa.DateTime())
         assert "DATETIME(6)" in str(naive.compile(dialect=mysql.dialect()))
-        assert aware.timezone and conn is not None
+        assert isinstance(aware, sa.DateTime) and aware.timezone and conn is not None
     cols = [
         sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("s", TypeMapper.map_type(postgresql.VARCHAR())),
@@ -298,7 +301,7 @@ def test_unbounded_types_are_bounded_for_mysql_and_sqlserver() -> None:
         "TEXT" in my and "NUMERIC(38, 10)" in my and "DOUBLE" in my and "DATETIME(fsp=6)" not in my
     )
     assert "DATETIME(6)" in my
-    ms = str(sa.schema.CreateTable(table).compile(dialect=mssql.dialect()))
+    ms = str(sa.schema.CreateTable(table).compile(dialect=MSSQL))
     assert "NUMERIC(38, 10)" in ms and "DATETIMEOFFSET" in ms
 
 
