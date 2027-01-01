@@ -4,7 +4,7 @@
 # From the repository root:
 #   docker build --build-context sdk=sdk -t ocm-backend:0.1.0 backend
 
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
@@ -15,7 +15,7 @@ COPY src ./src
 RUN python -m venv /opt/venv \
  && /opt/venv/bin/pip install /sdk ".[telemetry]"
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 # pg_dump/pg_restore for encrypted backups (Req 27.7, 27.8). They must be at least the
 # server's major version (postgres:16 in compose and Helm), and Debian ships an older
 # one, so they come from the PostgreSQL project's apt repository (PGDG).
