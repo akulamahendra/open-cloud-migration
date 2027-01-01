@@ -26,7 +26,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine, update
 from sqlalchemy.orm import Session
 
 from ocm.auth.dependencies import get_oidc_provider, get_token_signer
@@ -35,7 +35,7 @@ from ocm.auth.rbac import ROLE_PERMISSIONS, Permission, Role
 from ocm.auth.registry import PUBLIC_PATHS, RouteAccess, requires, route_access_table
 from ocm.auth.service import create_local_user, issue_api_token, principal_for_user
 from ocm.auth.tokens import TokenSigner
-from ocm.db import DEFAULT_TENANT_ID, Base, Tenant
+from ocm.db import DEFAULT_TENANT_ID, Base, Tenant, User
 from ocm.db.session import get_session
 from ocm.main import create_app
 
@@ -64,6 +64,7 @@ class Credential:
 @dataclass
 class World:
     client: TestClient
+    engine: Engine
     routes: list[tuple[RouteAccess, str]]
     sessions: dict[Role, str]
     api_tokens: dict[tuple[Role, Role], str]  # (current user role, token role) -> plaintext
@@ -128,7 +129,7 @@ def world(tmp_path_factory: pytest.TempPathFactory) -> Iterator[World]:
         for method in sorted(access.methods - {"HEAD", "OPTIONS"})
     ]
     with TestClient(app) as client:
-        yield World(client, routes, sessions, api_tokens)
+        yield World(client, engine, routes, sessions, api_tokens)
     engine.dispose()
 
 
@@ -196,6 +197,11 @@ def test_property_48_authentication_and_rbac_enforcement(world: World, data: st.
 
     response = world.client.request(method, path, headers=headers)
     code = _code(response)
+    if access.path == "/auth/logout":
+        # Logout revokes the caller's sessions; undo it so later examples can reuse them.
+        with Session(world.engine) as session:
+            session.execute(update(User).values(sessions_valid_after=None))
+            session.commit()
 
     if access.public:
         # Only health checks and login entry points may skip authentication (Req 26.1).
